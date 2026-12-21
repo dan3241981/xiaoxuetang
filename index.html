@@ -1690,13 +1690,146 @@ C.quocmp = { unit: 'n6-3', name: '不用算，比較商的大小', types: ['choi
 } };
 
 /* =====================================================================
+   補題（檢查討論串，2026-12-21）：翰林五上「折線圖」「立體形體」「四邊形」「平均」
+   依彰化縣 115 學年翰林五上課程計畫的學習重點自編。
+   ===================================================================== */
+const MON = ['1 月', '2 月', '3 月', '4 月', '5 月', '6 月', '7 月', '8 月', '9 月', '10 月', '11 月', '12 月'];
+function lineFig(labels, vals, lo, hi, unitName, hl = [], an = '') {
+  const X = i => 70 + i * (300 / (labels.length - 1)), Y = v => 200 - (v - lo) / (hi - lo) * 140;
+  let s = line(50, 200, 380, 200, 'mb-ln') + line(50, 52, 50, 200, 'mb-ln') + tx(60, 40, unitName, 'mb-sm');
+  for (let v = lo; v <= hi; v += (hi - lo) / 4) s += line(46, Y(v), 380, Y(v), 'mb-dash') + tx(38, Y(v) + 5, +v.toFixed(1), 'mb-sm mb-r');
+  labels.forEach((l, i) => { s += tx(X(i), 222, l, 'mb-sm'); });
+  s += `<polyline points="${vals.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')}" class="mb-c2" fill="none"/>`;
+  vals.forEach((v, i) => { s += `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="5" class="${hl.includes(i) ? 'mb-sa' : 'mb-sb'}"/>`; s += tx(X(i), Y(v) - 12, v, hl.includes(i) ? 'mb-c ' + an : 'mb-sm'); });
+  return s;
+}
+C.linechart = { unit: 'h5-1', name: '看懂折線圖', types: ['fill', 'choice', 'word'], make(R, t) {
+  const ctx = R.p([['某地每月平均氣溫', '氣溫（度）', '度', 1, 10, 30], ['小樹每個月的高度', '高度（公分）', '公分', 2, 20, 60], ['一家店每月賣出的冰淇淋', '數量（支）', '支', 5, 40, 120]]);
+  let [title, axis, u, step, lo, hi] = ctx; const n = 5, m0 = R.i(0, 6), labels = MON.slice(m0, m0 + n);
+  let vals; do { vals = [R.i(lo / step + 1, hi / step - 1) * step]; for (let i = 1; i < n; i++) vals.push(Math.max(lo + step, Math.min(hi - step, vals[i - 1] + R.p([-3, -2, -1, 1, 2, 3, 4]) * step))); }
+  while (new Set(vals).size < n || new Set(vals.slice(1).map((v, i) => Math.abs(v - vals[i]))).size < n - 1 || !vals.slice(1).some((v, i) => v > vals[i]) || !vals.slice(1).some((v, i) => v < vals[i]));
+  { const mn = Math.min(...vals), mxv = Math.max(...vals), g = [1, 2, 5, 10, 20].find(g => Math.floor(mn / g) * g + 4 * g >= mxv + g / 2); lo = Math.max(0, Math.floor((mn - g / 2) / g) * g); hi = lo + 4 * g; if (hi < mxv) hi = lo + 8 * g; } // 縱軸刻度配合資料，折線才看得出起伏
+  const fig0 = lineFig(labels, vals, lo, hi, axis, []);
+  const read = st('先看標題和兩個軸：橫軸是月份，縱軸是' + axis + '。每一個點對應一個月的數量。', fig0);
+  if (t === 'choice') {
+    const d = vals.slice(1).map((v, i) => v - vals[i]), k = R.i(0, 1);
+    const best = k ? d.indexOf(Math.max(...d)) : d.indexOf(Math.min(...d));
+    const lab = i => `${labels[i]}到${labels[i + 1]}`, opts = [lab(best), ...d.map((_, i) => i).filter(i => i !== best).slice(0, 3).map(lab)];
+    return { q: `看下面〈${title}〉的折線圖。哪兩個月之間${k ? '增加' : '減少'}得最多？`, fig: fig0, opts, ans: 0,
+      explain: `折線越陡，變化越多。${lab(best)}從 ${vals[best]} 變成 ${vals[best + 1]}，${k ? '增加' : '減少'}了 ${Math.abs(d[best])} ${u}，最多。`,
+      steps: [read, st(`折線往右上斜是增加，往右下斜是減少；線越陡，變化越大。`, lineFig(labels, vals, lo, hi, axis, [best, best + 1], 'fade')),
+        st(`${lab(best)}：${vals[best]} → ${vals[best + 1]}，${k ? '增加' : '減少'} ${Math.abs(d[best])} ${u}，是${k ? '增加' : '減少'}最多的。`, lineFig(labels, vals, lo, hi, axis, [best, best + 1]) + tx(290, 30, `${k ? '增加' : '減少'} ${Math.abs(d[best])} ${u}`, 'mb-c mb-big pop'))] };
+  }
+  const i = R.i(0, n - 2), j = R.i(i + 1, n - 1), diff = vals[j] - vals[i];
+  if (t === 'fill') {
+    const k = R.i(0, 1), mx = k ? Math.max(...vals) : Math.min(...vals), at = vals.indexOf(mx);
+    return { q: `看下面〈${title}〉的折線圖。哪一個月的${axis.replace(/（.*/, '')}${k ? '最高（最多）' : '最低（最少）'}？是多少${u}？`, fig: fig0, A: [m0 + at + 1, mx], kind: 'pair', blanks: [{ suf: ' 月' }, { suf: ' ' + u }],
+      explain: `${k ? '最高' : '最低'}的點在 ${labels[at]}，對到縱軸是 ${mx} ${u}。`,
+      steps: [read, st(`找折線上${k ? '最高' : '最低'}的那一點，往下看是幾月、往左看是多少。`, lineFig(labels, vals, lo, hi, axis, [at]) + tx(290, 30, `${labels[at]}：${mx} ${u}`, 'mb-c mb-big pop'))] };
+  }
+  return { q: `看下面〈${title}〉的折線圖。${labels[j]}比${labels[i]}${diff > 0 ? '多' : '少'}了多少${u}？`, fig: fig0, A: Math.abs(diff), unitText: u, wrong: [vals[j], vals[i], Math.abs(diff) + step],
+    explain: `${labels[i]}是 ${vals[i]} ${u}，${labels[j]}是 ${vals[j]} ${u}，${Math.max(vals[i], vals[j])} － ${Math.min(vals[i], vals[j])} ＝ ${Math.abs(diff)} ${u}。`,
+    steps: [read, st(`先讀出兩個月的數量：${labels[i]} ${vals[i]} ${u}、${labels[j]} ${vals[j]} ${u}。`, lineFig(labels, vals, lo, hi, axis, [i, j], 'fade')),
+      st(`大的減小的：${Math.max(vals[i], vals[j])} － ${Math.min(vals[i], vals[j])} ＝ ${Math.abs(diff)}，${diff > 0 ? '多' : '少'}了 ${Math.abs(diff)} ${u}。`, lineFig(labels, vals, lo, hi, axis, [i, j]) + tx(290, 30, `相差 ${Math.abs(diff)} ${u}`, 'mb-c mb-big pop'))] };
+} };
+
+const NUMZH = { 3: '三', 4: '四', 5: '五', 6: '六', 7: '七', 8: '八' };
+function solidFig(n, cone, hl = '') {
+  const cx = 200, top = 50, bot = 175, rx = 110, ry = 28;
+  const base = Array.from({ length: n }, (_, j) => [cx + rx * Math.cos((j / n) * 2 * Math.PI + .3), bot + ry * Math.sin((j / n) * 2 * Math.PI + .3)]);
+  let s = '';
+  if (cone) {
+    const apex = [cx, top - 20];
+    s += base.map((p, j) => line(p[0], p[1], base[(j + 1) % n][0], base[(j + 1) % n][1], hl === 'e' ? 'mb-c2 fade' : 'mb-ln', hl === 'e' ? dl(j, .15) : '')).join('');
+    s += base.map((p, j) => line(p[0], p[1], apex[0], apex[1], hl === 'e' ? 'mb-c2 fade' : 'mb-ln', hl === 'e' ? dl(j + n, .15) : '')).join('');
+    if (hl === 'v') s += [...base, apex].map((p, j) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="6" class="mb-sa pop" ${dl(j, .15)}/>`).join('');
+  } else {
+    const up = base.map(([x, y]) => [x, y - (bot - top)]);
+    for (const L of [base, up]) s += L.map((p, j) => line(p[0], p[1], L[(j + 1) % n][0], L[(j + 1) % n][1], hl === 'e' ? 'mb-c2 fade' : 'mb-ln', hl === 'e' ? dl(j, .12) : '')).join('');
+    s += base.map((p, j) => line(p[0], p[1], up[j][0], up[j][1], hl === 'e' ? 'mb-c2 fade' : 'mb-ln', hl === 'e' ? dl(j + n, .12) : '')).join('');
+    if (hl === 'v') s += [...base, ...up].map((p, j) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="6" class="mb-sa pop" ${dl(j, .1)}/>`).join('');
+  }
+  return s;
+}
+C.solid = { unit: 'h5-5', name: '角柱與角錐的頂點、邊、面', types: ['fill', 'choice', 'word'], make(R, t) {
+  const n = R.i(3, 8), cone = R.i(0, 1), nm = NUMZH[n] + (cone ? '角錐' : '角柱');
+  const V = cone ? n + 1 : 2 * n, E = cone ? 2 * n : 3 * n, F = cone ? n + 1 : n + 2;
+  const rule = cone ? `${nm}：底面是${NUMZH[n]}邊形，只有 1 個底面，側面是 ${n} 個三角形。` : `${nm}：上下 2 個底面是一樣的${NUMZH[n]}邊形，側面是 ${n} 個長方形。`;
+  const steps = [st(rule, solidFig(n, cone)),
+    st(`頂點：${cone ? `底面 ${n} 個，再加上最上面的尖頂 1 個，共 ${V} 個` : `上面 ${n} 個、下面 ${n} 個，共 ${V} 個`}。`, solidFig(n, cone, 'v') + tx(340, 30, `頂點 ${V}`, 'mb-c pop')),
+    st(`邊：${cone ? `底面 ${n} 條，往上連到尖頂又 ${n} 條，共 ${E} 條` : `上面 ${n} 條、下面 ${n} 條、中間直立 ${n} 條，共 ${E} 條`}。`, solidFig(n, cone, 'e') + tx(340, 30, `邊 ${E}`, 'mb-c pop')),
+    st(`面：${cone ? `1 個底面 ＋ ${n} 個側面 ＝ ${F} 個` : `2 個底面 ＋ ${n} 個側面 ＝ ${F} 個`}。`, solidFig(n, cone) + tx(340, 30, `面 ${F}`, 'mb-c pop'))];
+  if (t === 'fill') {
+    const [w, A] = R.p([['頂點', V], ['邊', E], ['面', F]]);
+    return { q: `${nm}有幾${w === '邊' ? '條' : '個'}${w}？`, A, unitText: w === '邊' ? '條' : '個', explain: `${nm}的頂點 ${V} 個、邊 ${E} 條、面 ${F} 個。`, steps };
+  }
+  if (t === 'choice') {
+    const k = R.i(0, 2);
+    if (k === 0) return { q: `${nm}的側面是什麼形狀？`, opts: cone ? ['三角形', '長方形', '圓形', `${NUMZH[n]}邊形`] : ['長方形', '三角形', '圓形', `${NUMZH[n]}邊形`], ans: 0,
+      explain: cone ? '角錐的側面都是三角形，會集中到一個尖頂。' : '角柱的側面都是長方形（直角柱）。', steps: [steps[0]] };
+    if (k === 1) return { q: '長方體中，「相對」的兩個面是什麼關係？', opts: ['互相平行', '互相垂直', '互相交叉成 45 度', '沒有關係'], ans: 0,
+      explain: '長方體相對的面互相平行，相鄰的面互相垂直。', steps: [st('長方體相對的面（例如上面和下面）永遠不會碰在一起，互相平行；相鄰的面（例如前面和底面）互相垂直。', solidFig(4, 0))] };
+    const opts = [nm, ...[cone ? NUMZH[n] + '角柱' : NUMZH[n] + '角錐', NUMZH[n === 8 ? 7 : n + 1] + (cone ? '角錐' : '角柱'), NUMZH[n === 3 ? 4 : n - 1] + (cone ? '角錐' : '角柱')]];
+    return { q: `一個形體有 ${V} 個頂點、${E} 條邊、${F} 個面。它是哪一個形體？`, opts: [...new Set(opts)], ans: 0, explain: `${nm}的頂點 ${V} 個、邊 ${E} 條、面 ${F} 個。`, steps };
+  }
+  const k = R.i(0, 1);
+  if (k === 0) return { q: `用吸管當邊、黏土球當頂點，做一個${nm}的骨架。一共需要幾根吸管？`, A: E, unitText: '根', wrong: [V, F, E + n],
+    explain: `吸管當邊，${nm}有 ${E} 條邊，所以要 ${E} 根吸管（黏土球要 ${V} 個）。`, steps };
+  const a = R.i(3, 12), b = R.i(3, 12), c = R.i(3, 12), A = 4 * (a + b + c);
+  return { q: `一個長方體的長 ${a} 公分、寬 ${b} 公分、高 ${c} 公分。用鐵絲做出它所有的邊，一共要幾公分的鐵絲？`, A, unitText: '公分', wrong: [a + b + c, 2 * (a + b + c), a * b * c],
+    explain: `長方體有 12 條邊：長、寬、高各 4 條。(${a} ＋ ${b} ＋ ${c}) × 4 ＝ ${A} 公分。`,
+    steps: [st('長方體有 12 條邊，長、寬、高各有 4 條一樣長的邊。', solidFig(4, 0, 'e')), st(`(${a} ＋ ${b} ＋ ${c}) × 4 ＝ ${a + b + c} × 4 ＝ ${A} 公分。`, solidFig(4, 0) + tx(200, 228, `(${a}＋${b}＋${c}) × 4 ＝ ${A}`, 'mb-c pop'))] };
+} };
+
+C.quad = { unit: 'h5-3', name: '四邊形的內角與平行四邊形', types: ['fill', 'choice'], make(R, t) {
+  const k = t === 'choice' ? 2 : R.i(0, 1);
+  const pg = (a, lab) => { const sk = 120 * Math.cos(a * RAD) / Math.sin(a * RAD), w = 300 - Math.abs(sk), x0 = 50 + (sk < 0 ? -sk : 0); const pts = [[x0, 190], [x0 + w, 190], [x0 + w + sk, 70], [x0 + sk, 70]]; return poly(pts, 'mb-shape') + lab.map(([i, s, c]) => tx(pts[i][0] + (i === 0 ? 28 : i === 1 ? -26 : i === 2 ? -26 : 28), pts[i][1] + (i < 2 ? -10 : 24), s, c || 'mb-sm')).join(''); };
+  if (k === 0) {
+    let a, b, c; do { a = R.i(60, 130); b = R.i(60, 130); c = R.i(50, 120); } while (a + b + c >= 330 || a + b + c <= 200);
+    const A = 360 - a - b - c, fig = poly([[80, 200], [330, 205], [300, 60], [120, 40]], 'mb-shape') + tx(108, 190, `${a}°`, 'mb-sm') + tx(305, 192, `${b}°`, 'mb-sm') + tx(285, 85, `${c}°`, 'mb-sm') + tx(140, 70, '？', 'mb-c');
+    return { q: `一個四邊形有三個角是 ${a} 度、${b} 度和 ${c} 度，第四個角是幾度？`, A, unitText: '度', fig, wrong: [180 - a - b > 0 ? 180 - a - b : A + 10, A + 10, a + b + c],
+      explain: `四邊形可以分成 2 個三角形，內角和是 360 度：360 － ${a} － ${b} － ${c} ＝ ${A} 度。`,
+      steps: [st('四邊形畫一條對角線，就分成 2 個三角形，所以內角和是 180 × 2 ＝ 360 度。', fig + line(80, 200, 300, 60, 'mb-dash fade')), st(`第四個角 ＝ 360 － ${a} － ${b} － ${c} ＝ ${A} 度。`, fig.replace('？', `${A}°`) + tx(200, 228, `360 － ${a} － ${b} － ${c} ＝ ${A}`, 'mb-c pop'))] };
+  }
+  let a; do { a = R.i(8, 28) * 5; } while (a === 90); const adj = R.i(0, 1); // 40～140 度（不出 90 度），圖才畫得下
+  const A = adj ? 180 - a : a;
+  const fig = pg(a, [[0, `${a}°`], [adj ? 1 : 2, '？', 'mb-c']]);
+  const steps = [st('平行四邊形的對邊互相平行，也一樣長；對角一樣大。', pg(a, [[0, `${a}°`], [2, `${a}°`, 'mb-b']])),
+    st('相鄰的兩個角加起來是 180 度（4 個角加起來 360 度，兩組對角一樣大）。', pg(a, [[0, `${a}°`], [1, `${180 - a}°`, 'mb-b']]) + tx(200, 228, `${a} ＋ ${180 - a} ＝ 180`, 'mb-sm')),
+    t === 'choice' ? st(`從 ${a} 度的角開始繞一圈：相鄰 ${180 - a} 度、對角 ${a} 度、再相鄰 ${180 - a} 度。`, pg(a, [[0, `${a}°`], [1, `${180 - a}°`, 'mb-c'], [2, `${a}°`, 'mb-c'], [3, `${180 - a}°`, 'mb-c']]))
+      : st(`所以「？」是 ${A} 度。`, fig.replace('？', `${A}°`) + tx(200, 228, `「？」＝ ${A}°`, 'mb-c mb-big pop'))];
+  if (t === 'choice') return { q: `平行四邊形的一個角是 ${a} 度。從這個角開始繞一圈，另外三個角依序是多少？`, fig: pg(a, [[0, `${a}°`]]), opts: [`${180 - a}°、${a}°、${180 - a}°`, `${a}°、${a}°、${a}°`, `${180 - a}°、${180 - a}°、${180 - a}°`, `${190 - a}°、${a - 10}°、${190 - a}°`], ans: 0,
+    explain: `對角一樣大、相鄰的角合起來 180 度：另外三個角依序是 ${180 - a}°、${a}°、${180 - a}°。`, steps };
+  return { q: `平行四邊形的一個角是 ${a} 度，圖中「？」的角是幾度？`, A, unitText: '度', fig, wrong: [adj ? a : 180 - a, 360 - a, 90],
+    explain: adj ? `相鄰的兩個角合起來 180 度：180 － ${a} ＝ ${A} 度。` : `平行四邊形的對角一樣大，所以也是 ${a} 度。`, steps };
+} };
+
+C.avg = { unit: 'h5-6', name: '平均問題', types: ['fill', 'word'], make(R, t) {
+  const n = R.i(3, 5), avg = R.i(60, 95), vals = []; let s = 0;
+  for (let i = 0; i < n - 1; i++) { const v = Math.max(40, Math.min(100, avg + R.i(-12, 12))); vals.push(v); s += v; }
+  const last = avg * n - s; if (last < 30 || last > 100) return C.avg.make(R, t);
+  vals.push(last);
+  const bars = (hl, lv) => vals.map((v, i) => `<rect x="${60 + i * 62}" y="${200 - v * 1.5}" width="40" height="${v * 1.5}" class="mb-bar1 fade" ${dl(i)}/>` + tx(80 + i * 62, 192 - v * 1.5, v, 'mb-sm')).join('') + line(40, 200, 380, 200) + (lv ? line(40, 200 - avg * 1.5, 380, 200 - avg * 1.5, 'mb-c2 fade') + tx(360, 190 - avg * 1.5, `平均 ${avg}`, 'mb-c') : '');
+  if (t === 'fill' || R.i(0, 1)) {
+    const k = t === 'fill';
+    return { q: k ? `${vals.join('、')} 這 ${n} 個數的平均是多少？` : `小安 ${n} 次數學小考的成績是 ${vals.join('、')} 分，平均是幾分？`, A: avg, unitText: k ? '' : '分', wrong: [avg * n, avg + 1, Math.round(avg * n / (n + 1))],
+      explain: `平均 ＝ 總和 ÷ 個數：(${vals.join(' ＋ ')}) ÷ ${n} ＝ ${avg * n} ÷ ${n} ＝ ${avg}。`,
+      steps: [st(`先把全部加起來：${vals.join(' ＋ ')} ＝ ${avg * n}。`, bars()), st(`再平分成 ${n} 份：${avg * n} ÷ ${n} ＝ ${avg}。平均就像把高的補給低的，大家一樣高。`, bars(0, 1))] };
+  }
+  const known = vals.slice(0, n - 1);
+  return { q: `小安前 ${n - 1} 次小考是 ${known.join('、')} 分。他希望 ${n} 次的平均是 ${avg} 分，第 ${n} 次要考幾分？`, A: last, unitText: '分', wrong: [avg, avg * n - s + 10, Math.round(s / (n - 1))],
+    explain: `${n} 次總分要 ${avg} × ${n} ＝ ${avg * n} 分，前 ${n - 1} 次共 ${s} 分，第 ${n} 次要 ${avg * n} － ${s} ＝ ${last} 分。`,
+    steps: [st(`平均 ${avg} 分、考 ${n} 次，總分要 ${avg} × ${n} ＝ ${avg * n} 分。`, bars(0, 1)), st(`前面已經有 ${known.join(' ＋ ')} ＝ ${s} 分，還差 ${avg * n} － ${s} ＝ ${last} 分。`, bars(0, 1) + tx(200, 25, `${avg * n} － ${s} ＝ ${last}`, 'mb-c pop'))] };
+} };
+
+/* =====================================================================
    把觀念變成外殼用的題目格式
    ===================================================================== */
 function fmt(o, v) {
   const kind = o.kind || 'num';
   if (kind === 'frac') return ft(v[0], v[1]) + (o.unitText ? ' ' + o.unitText : '');
   if (kind === 'pair') return o.blanks.map((b, i) => `${b.pre || ''}${v[i]}${b.suf || ''}`).join(' ').replace(/ ：/g, '：').trim();
-  return `${fix2(v)}${o.unitText ? ' ' + o.unitText : ''}`;
+  return `${Math.round(v * 1e6) / 1e6}${o.unitText ? ' ' + o.unitText : ''}`; // 原本 fix2 會把 3 位小數的答案四捨五入成 2 位（選擇題正解變錯）
 }
 function okVal(o, v) {
   const kind = o.kind || 'num';
@@ -3139,9 +3272,13 @@ C.place = { unit: 'n4-1', name: '一億以內的數：位值', types: ['choice',
 C.wan = { unit: 'n4-1', name: '一億以內的數：加減與比大小', types: ['fill', 'choice', 'word'], make(R, t) {
   const a = R.i(1200, 6800), b = R.i(300, Math.min(2900, a - 100));
   if (t === 'choice') {
-    const base = R.i(20000000, 89999999), k = R.p([4, 5, 6]), other = base + R.p([1, -1]) * 10 ** k, big = Math.max(base, other);
-    const c = base - R.i(1, 9) * 10 ** (k + 1), d = c - R.i(1, 9) * 10 ** k;
-    return { q: '下面哪一個數最大？', opts: [big, Math.min(base, other), c, d].map(cm), ans: 0,
+    // 四個數都要是 8 位數（千萬位不是 0），而且不能是負數
+    let base, k, other, big, c, d;
+    do { base = R.i(20000000, 89999999); k = R.p([4, 5, 6]); other = base + R.p([1, -1]) * 10 ** k; big = Math.max(base, other);
+      c = base - R.i(1, 9) * 10 ** (k + 1); d = c - R.i(1, 9) * 10 ** k; } while (d < 10000000 || other > 99999999);
+    const four = [big, Math.min(base, other), c, d];
+    const shown = R.p([[2, 0, 3, 1], [1, 3, 0, 2], [3, 1, 2, 0], [2, 3, 1, 0]]).map(i => four[i]);
+    return { q: `${shown.map(cm).join('、')}，這四個數哪一個最大？`, opts: four.map(cm), ans: 0,
       explain: `位數一樣多時，從最高位（千萬位）開始比，一位一位往下比，先比出大的那個數就比較大。最大的是 ${cm(big)}。`,
       steps: [st('比大小：先看位數。位數一樣多，就從最左邊的最高位開始比。', rows([cm(big), cm(Math.min(base, other)), cm(c), cm(d)], 50, 38)),
         st(`一位一位比下去，${cm(big)} 最大。`, rows([cm(big)], 120, 0, 'mb-c mb-big'))] };
@@ -3499,7 +3636,7 @@ function qsOf(subj, unitIds, mode) { return BANK[subj].questions.filter(q => uni
 const GC = {};
 function rq(it) {
   if (it.k) return QIDX[it.k];
-  if (it.x) return remixQ(it.x);
+  if (it.x) { try { return remixQ(it.x); } catch (e) { return { id: 'xerr', subj: 'math', skill: '', type: 'choice', q: '這一題產生失敗，請按下一題。', opts: ['略過'], ans: 0 }; } }
   const ck = it.g + '#' + it.seed; if (GC[ck]) return GC[ck];
   const [subj, sk] = it.g.split(':'); const s = BANK[subj].skills[sk] || {};
   let q;
@@ -3646,14 +3783,28 @@ const RXNAME = { pair: '綜合題', spot: '找錯題', tochoice: '換問法', to
 const qRef = q => q.gen ? { g: q.subj + ':' + q.skill, seed: seed() } : { k: q.subj + ':' + q.id };
 const stem = t => String(t).replace(/^是非題：(.*?)[。？?]?\s*$/, '「$1」對還是錯').replace(/[？?。]\s*$/, '');
 const rightOf = q => q.type === 'choice' ? q.opts[q.ans] : String(Array.isArray(q.ans) ? blankText(q, q.ans) : q.ans) + (q.unitText ? ' ' + q.unitText : '');
+// 新編題的安全規則（檢查討論串加）：要看圖、要看其他選項才答得出來的題目，不拿來做綜合題、找錯題、改寫成自己寫
+const optDep = q => !!q.fig || /和其他|其他三|看下面的|看圖|下圖|如圖/.test(String(q.q));
+const pickDep = q => optDep(q) || /下列|下面|以下|哪一組|哪一位|哪一句|哪一項|和哪一個/.test(String(q.q));
+function fillVariants(a) { // 改成自己寫的時候，常見的其他寫法也算對
+  const v = new Set(), noPar = a.replace(/（.*?）|\(.*?\)/g, '').trim(); v.add(noPar);
+  (a.match(/（(.*?)）/g) || []).forEach(m => v.add(m.slice(1, -1)));
+  for (const suf of ['摹寫', '作用', '複句', '文化', '遺址', '傳播', '前後', '法', '節']) if (noPar.endsWith(suf) && noPar.length > suf.length + 1) v.add(noPar.slice(0, -suf.length));
+  for (const pre of ['光的', '正']) if (noPar.startsWith(pre) && noPar.length > pre.length + 1) v.add(noPar.slice(pre.length));
+  for (const w of [...v]) if (/^.[邊方]$/.test(w)) { v.add(w[0] + '邊'); v.add(w[0] + '方'); }
+  const num = noPar.match(/^(\d+)\s*\S{1,2}$/); if (num) v.add(num[1]);
+  v.delete(a); return [...v].filter(Boolean);
+}
 function remixQ(x) {
   const ck = 'x#' + x.seed; if (GC[ck]) return GC[ck];
   const r = rng(x.seed), Q = x.refs.map(rq), base = Q[0], wrongOf = q => { const w = q.opts.filter((_, i) => i !== q.ans); return w[Math.floor(r() * w.length)]; };
   let q;
   if (x.kind === 'pair') {
     const [a, b] = Q, A = a.opts[a.ans], B = b.opts[b.ans], a2 = wrongOf(a), b2 = wrongOf(b);
+    if (stem(a.q) === stem(b.q) || (a.fig && b.fig)) throw new Error('same');
     q = { type: 'choice', q: `綜合題：（1）${stem(a.q)}？（2）${stem(b.q)}？哪一組答案完全正確？`, opts: [`（1）${A}；（2）${B}`, `（1）${A}；（2）${b2}`, `（1）${a2}；（2）${B}`, `（1）${a2}；（2）${b2}`], ans: 0, explain: `（1）${a.explain || ''}（2）${b.explain || ''}`, fig: a.fig || b.fig };
   } else if (x.kind === 'spot') {
+    if (new Set(Q.map(t => stem(t.q))).size < Q.length || Q.some(t => t.fig)) throw new Error('same');
     const j = Math.floor(r() * Q.length), bad = Q[j];
     q = { type: 'choice', q: '找錯題：下面四個「題目 → 答案」，哪一個答案配錯了？', opts: Q.map((t, i) => `${stem(t.q)} → ${i === j ? wrongOf(t) : t.opts[t.ans]}`), ans: j, explain: `「${stem(bad.q)}」的正確答案是「${bad.opts[bad.ans]}」。${bad.explain || ''}`, skill: bad.skill };
   } else if (x.kind === 'tochoice') {
@@ -3662,7 +3813,7 @@ function remixQ(x) {
     if (opts.length < 3) throw new Error('not enough');
     q = { type: 'choice', q: `換個方式想：${base.q}（選出正確答案）`, opts, ans: 0, explain: base.explain, fig: base.fig };
   } else if (x.kind === 'tofill') {
-    q = { type: 'fill', txt: true, q: `不看選項，自己寫寫看：${base.q}`, ans: base.opts[base.ans], explain: base.explain, fig: base.fig };
+    q = { type: 'fill', txt: true, q: `不看選項，自己寫寫看：${base.q}`, ans: base.opts[base.ans], accept: fillVariants(base.opts[base.ans]), explain: base.explain, fig: base.fig };
   }
   q = Object.assign({ id: 'x' + x.seed, subj: base.subj, skill: base.skill, remix: true, remixName: RXNAME[x.kind] }, q, { skill: q.skill || base.skill });
   return GC[ck] = q;
@@ -3673,7 +3824,7 @@ function remixItems(pool, n, avoid, base) {
   const free = (q, any) => { const k = keyOf(q); return !k || (!used.has(k) && (any || !avoid.has(k))); };
   const take = (list, c, any) => { const L = shuffle(list.filter(q => free(q, any))); if (L.length < c) return null; const pick = [], ks = new Set();
     for (const q of L) { const k = keyOf(q) || ('g' + q.skill + pick.length); if (pick.length < c && !ks.has(k)) { ks.add(k); pick.push(q); } } return pick.length === c ? pick : null; };
-  const ch = pool.filter(q => q.type === 'choice'), fl = pool.filter(q => q.type === 'fill' && !Array.isArray(q.ans));
+  const ch = pool.filter(q => q.type === 'choice' && !optDep(q)), fl = pool.filter(q => q.type === 'fill' && !Array.isArray(q.ans));
   const kinds = ['pair', 'spot', 'tochoice', 'tofill'];
   const left = () => base - [...used].filter(k => avoid.has(k)).length, enough = () => out.length >= n || out.length >= REMIX_RATE * (out.length + left());
   for (const any of [false, true]) for (let g = 0; !enough() && g < 200; g++) {
@@ -3689,13 +3840,13 @@ function remixItems(pool, n, avoid, base) {
         let alts = fl.filter(t => t !== src[0] && !!t.txt === !!src[0].txt && !t.gen).map(t => rightOf(t));
         const v = val(sq.ans);
         if (!sq.txt && !isNaN(v)) alts = alts.concat([v + 1, v - 1, v * 10, v + 10, Math.round(v / 10) || v + 2].map(k => String(+k.toFixed(4)) + (sq.unitText ? ' ' + sq.unitText : '')));
-        alts = shuffle([...new Set(alts)].filter(a => a !== R));
+        alts = shuffle([...new Set(alts)].filter(a => a !== R && !check(sq, sq.unitText ? a.replace(' ' + sq.unitText, '') : a)));
         if (alts.length < 2) continue;
         x.refs = [ref]; x.alts = alts.slice(0, 3);
       } else if (kd === 'tofill' && S.mode === 'pen') {
-        src = take(ch.filter(t => !t.gen && !t.tf && t.opts[t.ans].length <= 4), 1, any); if (!src) continue; x.refs = [qRef(src[0])];
+        src = take(ch.filter(t => !t.gen && !t.tf && !pickDep(t) && t.opts[t.ans].length <= 4), 1, any); if (!src) continue; x.refs = [qRef(src[0])];
       } else continue;
-      const it = { x }, q = rq(it);
+      const it = { x }, q = remixQ(x);
       if (q.type === 'choice') it.o = ordOf(q);
       it.a = null; out.push(it);
       for (const t of src) { const k = keyOf(t); if (k) used.add(k); }
