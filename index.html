@@ -1181,7 +1181,7 @@ function build(cid, t, r, ov = {}) {
   const q = { unit: ov.unit || c.unit, skill: ov.skill || cid + '-' + t, type: t === 'word' ? 'word' : t === 'choice' ? 'choice' : 'fill', q: o.q, explain: o.explain, steps: o.steps };
   if (t === 'word') q.word = true;
   if (ov.from) { q.ext = true; q.extFrom = ov.from; }
-  if (ov.pre) { q.preview = true; q.teachFirst = true; if (c.intro) q.steps = [c.intro, ...q.steps]; }
+  if (ov.pre) { q.preview = true; q.teachFirst = true; q.previewName = ov.preName || '國一預習'; const it = ov.intro || c.intro; if (it) q.steps = [it, ...q.steps]; }
   if (o.fig) q.fig = o.fig;
   if (t === 'choice') {
     if (o.opts) { q.opts = o.opts; q.ans = o.ans; return q; }
@@ -1204,6 +1204,7 @@ const units = [
   ['h5-9', 'hanlin-5a', '九、乘以幾分之一'], ['h5-10', 'hanlin-5a', '十、扇形'],
   ['n6-1', 'nani-6a', '1、質因數分解和短除法'], ['n6-2', 'nani-6a', '2、分數的除法'], ['n6-3', 'nani-6a', '3、小數的除法'], ['n6-4', 'nani-6a', '4、圓周長和圓面積'],
   ['n6-5', 'nani-6a', '5、比和比值'], ['n6-6', 'nani-6a', '6、扇形的周長和面積'], ['n6-7', 'nani-6a', '7、速率'], ['n6-8', 'nani-6a', '8、數量關係'],
+  ['h5-pre', 'hanlin-5a', '六年級預習（銜接六上）', true],
   ['n6-pre', 'nani-6a', '國一預習（銜接國中）', true],
 ].map(([id, book, name, preview]) => preview ? { id, book, name, preview: true } : { id, book, name });
 
@@ -1216,6 +1217,30 @@ const add = (cid, t, unit, from, pre) => {
   for (let n = 1; n <= (from ? 1 : 2); n++) questions.push({ id: `${id}-${n}`, unit, skill: id, type, word: t === 'word' || undefined, ext: !!from || undefined, extFrom: from, preview: pre || undefined, teachFirst: pre || undefined, gen: true });
 };
 for (const cid in C) for (const t of C[cid].types) add(cid, t, C[cid].unit, C[cid].ext, C[cid].pre);
+
+/* ---------- 六年級預習（Matt，五上 → 六上）：沿用六上的觀念，第一步先從五上學過的內容帶入 ---------- */
+const PRE5 = {
+  short: st('五上第四單元學過找公因數和公倍數，要把因數、倍數一個一個列出來。六上會學「短除法」：把兩個數一起用質數去除，一直除到除不下去，很快就能找到最大公因數和最小公倍數。',
+    tx(100, 40, '五上：一個一個列', 'mb-sm') + tx(100, 85, '12 的因數：1,2,3,4,6,12', 'mb-sm') + tx(100, 115, '18 的因數：1,2,3,6,9,18', 'mb-sm') + tx(100, 150, '公因數最大是 6', 'mb-b') +
+    tx(300, 40, '六上：短除法', 'mb-sm') + tx(262, 85, '2', 'mb-c') + tx(320, 85, '12   18') + line(275, 92, 365, 92) + line(275, 66, 275, 92) + tx(262, 122, '3', 'mb-c fade') + tx(320, 122, '6    9', 'fade') + line(275, 129, 365, 129) + line(275, 103, 275, 129) + tx(320, 159, '2    3', 'fade') + tx(300, 205, '2 × 3 ＝ 6', 'mb-c mb-big pop')),
+  fracdiv: st('五上第九單元學過分數乘法，例如 3/4 × 1/2 ＝ 3/8。六上會學「分數除以分數」：除以一個分數，就等於乘以它的「倒數」（把分子和分母上下顛倒）。',
+    tx(200, 60, '五上：3/4 × 1/2 ＝ 3/8', 'mb-big') + tx(200, 130, '六上：3/4 ÷ 1/2', 'mb-big mb-b fade') + tx(200, 190, '＝ 3/4 × 2/1', 'mb-big mb-c pop') + tx(200, 225, '1/2 上下顛倒變成 2/1', 'mb-sm')),
+  decdiv: st('五上第六單元學過整數的乘除。六上會學「小數的除法」：如果除數是小數，就把被除數和除數的小數點一起往右移同樣的位數，變成除以整數來算。',
+    tx(200, 70, '4.8 ÷ 0.6', 'mb-big') + `<path d="M200 90V125" class="mb-arw"/><path d="M194 117L200 127L206 117" class="mb-arw"/>` + tx(200, 160, '48 ÷ 6 ＝ 8', 'mb-big mb-c pop') + tx(200, 210, '小數點一起往右移 1 位', 'mb-sm')),
+  circle: st('五上第十單元學過扇形和圓心角，知道一整個圓是 360 度。六上會學圓的「周長」和「面積」：圓周長 ＝ 直徑 × 3.14，圓面積 ＝ 半徑 × 半徑 × 3.14。',
+    `<circle cx="85" cy="125" r="62" class="mb-shape"/>` + line(23, 125, 147, 125) + tx(85, 115, '直徑', 'mb-b') + tx(280, 80, '周長 ＝ 直徑 × 3.14', 'mb-c fade') + tx(280, 145, '面積 ＝ 半徑 × 半徑 × 3.14', 'mb-c pop') + tx(280, 200, '3.14 叫做圓周率', 'mb-sm')),
+  ratio: st('五上第七單元學過擴分和約分：分子和分母同時乘以（或除以）同一個數，分數大小不變。六上的「比」也一樣：前項和後項同時乘以或除以同一個數，比不會變；「比值」就是前項 ÷ 後項。',
+    tx(200, 60, '五上：6/8 ＝ 3/4（約分）', 'mb-big') + tx(200, 130, '六上：6：8 ＝ 3：4', 'mb-big mb-b fade') + tx(200, 190, '比值 ＝ 3 ÷ 4 ＝ 3/4', 'mb-big mb-c pop')),
+  speed: st('五上學過整數的乘法和除法。六上會學「速率」，也就是每小時（或每分鐘）走多遠。距離 ＝ 速率 × 時間，時間 ＝ 距離 ÷ 速率。',
+    line(40, 170, 360, 170) + `<g class="mb-slide" style="--dx:220px"><rect x="40" y="135" width="60" height="30" rx="8" class="mb-shape2"/><circle cx="55" cy="168" r="7"/><circle cx="85" cy="168" r="7"/></g>` +
+    tx(200, 60, '每小時 60 公里，走 3 小時', 'mb-b') + tx(200, 215, '距離 ＝ 60 × 3 ＝ 180 公里', 'mb-c pop')),
+};
+for (const cid in PRE5) for (const t of C[cid].types) {
+  const id = 'p5-' + cid + '-' + t, type = t === 'word' ? 'word' : t;
+  skills[id] = { name: `【六年級預習】${C[cid].name}（${TN[t]}）`, unit: 'h5-pre', type, preview: true,
+    gen: r => build(cid, t, r, { unit: 'h5-pre', skill: id, pre: true, preName: '六年級預習', intro: PRE5[cid] }) };
+  questions.push({ id: `${id}-1`, unit: 'h5-pre', skill: id, type, word: t === 'word' || undefined, preview: true, teachFirst: true, gen: true });
+}
 
 /* ---------- 動畫用的樣式（外殼會把它加進頁面） ---------- */
 const css = `
@@ -1385,7 +1410,7 @@ function startQuiz(kind) {
   S.view = 'quiz';
 }
 const EXT_RATE = 0.15; // 延伸題比例（約 15%）
-const extTag = q => q.ext ? `<span class="pill ext">延伸題・其他版本（${esc(q.extFrom || '進階')}）</span>` : q.preview ? '<span class="pill ext">國一預習</span>' : '';
+const extTag = q => q.ext ? `<span class="pill ext">延伸題・其他版本（${esc(q.extFrom || '進階')}）</span>` : q.preview ? `<span class="pill ext">${esc(q.previewName || '國一預習')}</span>` : '';
 const RANGE = { mid: '期中考', final: '期末考', all: '總複習' };
 function examUnits(range) {
   const us = unitsOf(S.subj, book()), h = Math.ceil(us.length / 2);
@@ -1551,7 +1576,7 @@ function vQuiz() {
   const left = Q.items.filter(x => !filled(x.a)).length;
   const showPad = Q.mode === 'pen' || S.padOn;
   return `<main><div class="wrap">
-    <div class="qbar"><span class="t hand" style="font-size:24px">${Q.kind === 'preview' ? '國一預習' : '單元複習'}</span><span class="pill">${bookName(Q.book)}${SUBJ[Q.subj]}</span><span class="pill">第 ${Q.i + 1} / ${n} 題</span><span class="clock" id="clock">0 分 00 秒</span></div>
+    <div class="qbar"><span class="t hand" style="font-size:24px">${Q.kind === 'preview' ? esc(q.previewName || (UIDX[q.subj + ':' + q.unit] || {}).name || '預習') : '單元複習'}</span><span class="pill">${bookName(Q.book)}${SUBJ[Q.subj]}</span><span class="pill">第 ${Q.i + 1} / ${n} 題</span><span class="clock" id="clock">0 分 00 秒</span></div>
     <div class="dots">${Q.items.map((x, i) => `<button data-a="go" data-v="${i}" class="${filled(x.a) ? 'on' : ''}" aria-current="${i === Q.i}">${i + 1}</button>`).join('')}</div>
     <div class="qgrid ${showPad ? '' : 'one'}">
       <div class="card">
