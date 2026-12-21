@@ -1401,16 +1401,32 @@ function startQuiz(kind) {
   const b = book(), us = unitsOf(S.subj, b, kind === 'preview').map(u => u.id);
   const ids = kind === 'preview' ? us : us.filter(id => S.sel[id] !== false);
   const all = qsOf(S.subj, ids, S.mode), n = 8;
-  const ext = shuffle(all.filter(q => q.ext)), nor = shuffle(all.filter(q => !q.ext));
+  const ext = all.filter(q => q.ext), nor = all.filter(q => !q.ext);
   let nExt = ext.length ? Math.max(1, Math.round(n * EXT_RATE)) : 0;
-  let pool = nor.slice(0, n - nExt);
-  pool = pool.concat(ext.slice(0, n - pool.length));
+  let pool = shuffle(pickDiverse(nor, n - nExt));
+  pool = pool.concat(pickDiverse(ext, n - pool.length));
   if (!pool.length) return;
   S.quiz = { kind, book: b, subj: S.subj, mode: S.mode, items: pool.map(mkItem), i: 0, t0: Date.now(), secs: 0, done: false, confirm: false };
+  markSeen(S.quiz.items);
   S.view = 'quiz';
 }
 const EXT_RATE = 0.15; // 延伸題比例（約 15%）
 const extTag = q => q.ext ? `<span class="pill ext">延伸題・其他版本（${esc(q.extFrom || '進階')}）</span>` : q.preview ? `<span class="pill ext">${esc(q.previewName || '國一預習')}</span>` : '';
+/* 每次出不同題型：優先挑最近沒練過的題型，每個題型輪流抽一題 */
+function pickDiverse(list, n) {
+  const seen = me().seen || {}, by = {};
+  for (const q of shuffle(list)) (by[q.subj + ':' + q.skill] = by[q.subj + ':' + q.skill] || []).push(q);
+  const keys = shuffle(Object.keys(by)).sort((a, b) => (seen[a] || 0) - (seen[b] || 0));
+  const out = [];
+  for (let r = 0; out.length < n && keys.some(k => by[k].length > r); r++)
+    for (const k of keys) { if (out.length >= n) break; if (by[k][r]) out.push(by[k][r]); }
+  return out;
+}
+function markSeen(items) {
+  const m = me(); m.seen = m.seen || {}; m.seq = (m.seq || 0) + 1;
+  for (const it of items) { const q = rq(it); m.seen[q.subj + ':' + q.skill] = m.seq; }
+  save();
+}
 const RANGE = { mid: '期中考', final: '期末考', all: '總複習' };
 function examUnits(range) {
   const us = unitsOf(S.subj, book()), h = Math.ceil(us.length / 2);
@@ -1419,16 +1435,17 @@ function examUnits(range) {
 function startExam(range) {
   const pick = examUnits(range), all = qsOf(S.subj, pick.map(u => u.id), S.mode);
   const secs = [[q => q.type === 'choice', 12], [q => q.type === 'fill' && !isWord(q), 8], [q => isWord(q) && q.type !== 'choice', 4], [q => q.type === 'open', 3]];
-  const items = [], nor = all.filter(q => !q.ext), ext = shuffle(all.filter(q => q.ext));
-  for (const [f, n] of secs) for (const q of shuffle(nor.filter(f)).slice(0, n)) items.push(mkItem(q));
+  const items = [], nor = all.filter(q => !q.ext), ext = all.filter(q => q.ext);
+  for (const [f, n] of secs) for (const q of shuffle(pickDiverse(nor.filter(f), n))) items.push(mkItem(q));
   const nExt = ext.length ? Math.max(1, Math.round(items.length * EXT_RATE / (1 - EXT_RATE))) : 0;
-  for (const q of ext.slice(0, nExt)) items.push(mkItem(q));
+  for (const q of pickDiverse(ext, nExt)) items.push(mkItem(q));
   if (!items.length) return;
   const ws = items.map(it => weight(rq(it))), T = ws.reduce((a, b) => a + b, 0);
   const pts = ws.map(w => Math.floor(w * 100 / T)); let rem = 100 - pts.reduce((a, b) => a + b, 0);
   for (let i = 0; rem > 0; i = (i + 1) % pts.length) { pts[i]++; rem--; }
   items.forEach((it, i) => it.pts = pts[i]);
   S.quiz = { kind: 'paper', range, book: book(), subj: S.subj, mode: S.mode, items, i: 0, t0: Date.now(), secs: 0, done: false, confirm: false, units: pick.map(u => u.name) };
+  markSeen(S.quiz.items);
   S.padOv = false; S.view = 'paper';
 }
 function grade() {
@@ -1523,7 +1540,7 @@ function vHome() {
       <div class="units">${us.map((u, i) => `<button class="unit" data-a="unit" data-v="${esc(u.id)}" aria-pressed="${!!counts[i] && S.sel[u.id] !== false}" ${counts[i] ? '' : 'disabled'}><span class="box"></span><span>${esc(u.name)}<small>${counts[i] ? counts[i] + ' 題' : '題庫準備中'}</small></span></button>`).join('')}</div>
     </div>
     <div class="modes">
-      <button class="big" data-a="start" data-v="unit" ${picked.length ? '' : 'disabled'}>單元複習<small>勾選的單元，一題一題寫，最多 8 題</small></button>
+      <button class="big" data-a="start" data-v="unit" ${picked.length ? '' : 'disabled'}>單元複習<small>勾選的單元，最多 8 題，每次優先出最近沒練過的題型</small></button>
       <div class="card" style="margin:0"><p class="lab">總複習：大考考卷＋答案卡</p><div class="seg">
         ${['mid', 'final', 'all'].map(r => { const n = qsOf(S.subj, examUnits(r).map(u => u.id), S.mode).length; return `<button class="big alt" style="min-height:64px;font-size:19px;flex:1 1 140px" data-a="exam" data-v="${r}" ${n ? '' : 'disabled'}>${RANGE[r]}<small>${r === 'mid' ? '前半冊' : r === 'final' ? '後半冊' : '整冊'}・${n ? n + ' 題可出' : '題庫準備中'}</small></button>`; }).join('')}
       </div><p class="hint">期中考考前半冊、期末考考後半冊（學校範圍不同的話，選「總複習」考整冊）。</p></div>
