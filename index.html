@@ -179,6 +179,15 @@ canvas#pad{width:100%;height:380px;display:block;background:light-dark(#fffef9,#
 .blanks .fr hr{width:100%;border:0;border-top:3px solid var(--ink);margin:0}
 .blanks .fr input{width:90px}
 .qfig{max-width:440px;margin:0 0 14px}.pq .qfig{margin:8px 0 0 34px;max-width:380px}
+.knote{background:light-dark(#fffdf3,#22211a);border:2px solid #f3d36b;border-radius:18px;padding:16px 18px;margin-top:14px}
+.knote h3{margin-bottom:6px}
+.knote .src{font-size:13px;color:var(--mute);margin:0 0 8px}
+.knote p.par{margin:8px 0;font-size:19px;line-height:1.8;display:flex;gap:8px;align-items:flex-start}
+.knote p.par button.spk{flex:none;min-width:44px;min-height:40px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:14px}
+mark{background:linear-gradient(transparent 45%,#ffe066 45%);color:inherit;padding:0 2px;cursor:pointer;font-weight:700;border-radius:3px}
+mark:hover{background:#ffe066}
+.funbox{background:var(--kid2);border-radius:14px;padding:10px 14px;margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.funbox span{flex:1 1 220px;font-family:"LXGW WenKai TC",sans-serif;font-size:20px}
 .fab{position:fixed;right:16px;bottom:16px;z-index:10;box-shadow:0 6px 16px rgb(0 0 0/.2)}
 @media(max-width:900px){.paperwrap{grid-template-columns:minmax(0,1fr)}.card-ans{position:static}}
 @media(max-width:600px){.popts,.pq .area{margin-left:0}.pq .paren{min-width:34px}.pq .qt{font-size:19px}}
@@ -408,7 +417,63 @@ canvas#pad{width:100%;height:380px;display:block;background:light-dark(#fffef9,#
     ]
   };
 
-  window.BANK_SCI = { units, skills, questions };
+  /* ---------- 課本重點整理（依單元改寫，不是課本原文） ----------
+     每個題型一組：paras 是重點段落，用 [[ ]] 包起來的字會畫重點、用搞笑聲音唸；fun 是搞笑口訣 */
+  const NOTES_SCI = {
+    shadow: {
+      paras: [
+        '影子是物體擋住光線形成的。[[影子永遠在太陽的相反方向]]：太陽在東邊，影子就在西邊；太陽在西邊，影子就在東邊。',
+        '太陽每天從東方升起、西方落下。早上和傍晚太陽比較低，影子比較長；中午前後太陽最高，[[太陽越高，影子越短]]。',
+        '觀察竿子影子的方向和長短，就能知道太陽的位置在改變。'
+      ],
+      fun: ['影子是愛唱反調的小跟班，太陽往東，它偏偏往西跑！', '中午太陽站最高，影子縮成小不點～']
+    },
+    acidbase: {
+      paras: [
+        '水溶液可以分成[[酸性、中性、鹼性]]三種。醋、檸檬汁是酸性；小蘇打水、肥皂水是鹼性；食鹽水、糖水是中性。',
+        '用石蕊試紙檢驗：[[酸性讓藍色石蕊試紙變紅]]，[[鹼性讓紅色石蕊試紙變藍]]，中性的兩種試紙都不變色。',
+        '酸性和鹼性的水溶液混合，[[酸鹼性質會互相減弱]]。',
+        '做實驗時不可以用嘴巴嚐，要用滴管小心取用。'
+      ],
+      fun: ['酸酸檸檬害羞臉紅紅，藍色試紙變紅啦！', '鹼鹼肥皂冷到發藍，紅色試紙變藍啦！']
+    },
+    friction: {
+      paras: [
+        '兩個物體接觸、互相摩擦時，會產生阻止物體移動的力，叫做[[摩擦力]]。',
+        '[[接觸面越粗糙，摩擦力越大]]；接觸面越光滑，摩擦力越小。所以玩具車在玻璃板上跑得遠，在毛巾上很快就停下來。',
+        '想防滑，就[[增加摩擦力]]，例如鞋底紋路、止滑墊、輪胎花紋；想要轉得順，就[[減少摩擦力]]，例如替鏈條上油、裝上輪子。'
+      ],
+      fun: ['粗糙的毛巾像黏黏膠，車子跑不動；光滑的玻璃像溜冰場，咻～滑好遠！']
+    },
+    heat: {
+      paras: [
+        '熱會從[[溫度高的地方傳到溫度低的地方]]。',
+        '[[傳導]]：熱在固體裡一個接一個傳過去，像金屬湯匙放進熱湯，手把也會變燙。金屬傳熱快，木頭、塑膠傳熱慢。',
+        '[[對流]]：液體和氣體受熱會上升、冷的會下降，形成循環，像燒開水、冷氣裝在高處。',
+        '[[輻射]]：不需要靠物質，熱直接傳出去，像太陽照在身上覺得溫暖。'
+      ],
+      fun: ['傳導像排隊傳紙條，對流像坐摩天輪轉圈圈，輻射像超人直接飛過來！']
+    },
+    watercycle: {
+      paras: [
+        '水受熱會[[蒸發]]，變成看不見的水蒸氣跑到空氣中。',
+        '水蒸氣遇冷會[[凝結]]成小水滴：在高空變成雲，靠近地面變成霧，在草葉上變成露。天氣冷到 0 度以下時，會變成小冰晶，就是霜。',
+        '雲裡的小水滴越聚越大，就會[[降雨]]。雨水流進河川、回到海洋，再蒸發，一直重複，這就是[[水循環]]。'
+      ],
+      fun: ['水寶寶去旅行：曬太陽變蒸氣飛上天，冷到發抖變成雲，太重了就咚咚咚掉下來！']
+    },
+    emag: {
+      paras: [
+        '用漆包線在鐵釘上繞成線圈，接上電池通電，鐵釘就有了磁性，這就是[[電磁鐵]]。',
+        '電磁鐵[[通電才有磁性，斷電磁性就消失]]，所以可以用開關控制。它一樣有 N 極和 S 極。',
+        '想讓電磁鐵的磁力變強：[[增加線圈圈數]]，或[[串聯更多電池讓電流變大]]。',
+        '生活中的應用：資源回收場的電磁起重機、電鈴、喇叭裡都有電磁鐵。'
+      ],
+      fun: ['電磁鐵是插電才上班的大力士，一斷電就下班睡覺！']
+    }
+  };
+
+  window.BANK_SCI = { units, skills, questions, notes: NOTES_SCI };
   window.ANIM_SCI = ANIM_SCI;
 })();
 
@@ -555,22 +620,36 @@ C.gcd = { unit: 'h5-4', name: '最大公因數', types: ['fill', 'choice', 'word
   do { a = R.i(8, 40); b = R.i(8, 40); g = gcd(a, b); } while (a === b || g < 2 || g === Math.min(a, b));
   if (a > b) [a, b] = [b, a];
   const da = divs(a), db = divs(b), cm = da.filter(x => b % x === 0);
-  const word = t === 'word';
+  const word = t === 'word', cx = word ? R.i(0, 2) : 0, cnt = t === 'fill' && R.i(0, 1);
+  const W = [
+    { u: '公分', u1: '公分', u2: '公分', why: `「剪成一樣長、沒有剩下」，每段的長度要同時是 ${a} 和 ${b} 的因數；要「最長」，就是找最大公因數。`, end: `每段最長 ${g} 公分。`, unit: '公分',
+      q: `有兩條緞帶，一條長 ${a} 公分，一條長 ${b} 公分。要把兩條都剪成一樣長的小段，而且都不能有剩下，每一小段最長是幾公分？` },
+    { u1: '顆', u2: '顆', why: `兩種糖果都要剛好分完，人數要同時是 ${a} 和 ${b} 的因數；要分給「最多」人，就是找最大公因數。`, end: `最多可以分給 ${g} 位小朋友。`, unit: '位',
+      q: `老師有 ${a} 顆巧克力和 ${b} 顆軟糖，要平分給一些小朋友，兩種糖果都要剛好分完。最多可以分給幾位小朋友？` },
+    { u1: '朵', u2: '朵', why: `每束花都一樣、花也沒有剩下，束數要同時是 ${a} 和 ${b} 的因數；要「最多」束，就是找最大公因數。`, end: `最多可以做成 ${g} 束。`, unit: '束',
+      q: `花店有 ${a} 朵玫瑰和 ${b} 朵百合，要做成一樣的花束（每束的玫瑰一樣多、百合也一樣多），花都不能有剩下。最多可以做成幾束？` },
+  ][cx];
   const steps = [];
   if (word) {
     const k = 340 / b;
-    steps.push(st(`「剪成一樣長、沒有剩下」，每段的長度要同時是 ${a} 和 ${b} 的因數；要「最長」，就是找最大公因數。`,
-      `<rect x="30" y="70" width="${(a * k).toFixed(1)}" height="22" rx="4" class="mb-bar1 fade"/>` + tx(30 + a * k / 2, 60, `${a} 公分`) +
-      `<rect x="30" y="150" width="${(b * k).toFixed(1)}" height="22" rx="4" class="mb-bar2 fade"/>` + tx(200, 140, `${b} 公分`)));
+    steps.push(st(W.why,
+      `<rect x="30" y="70" width="${(a * k).toFixed(1)}" height="22" rx="4" class="mb-bar1 fade"/>` + tx(30 + a * k / 2, 60, `${a} ${W.u1}`) +
+      `<rect x="30" y="150" width="${(b * k).toFixed(1)}" height="22" rx="4" class="mb-bar2 fade"/>` + tx(200, 140, `${b} ${W.u2}`)));
   }
   const L1 = tx(20, 34, `${a} 的因數`, 'mb-l mb-sm'), L2 = tx(20, 124, `${b} 的因數`, 'mb-l mb-sm');
   steps.push(st(`先列出 ${a} 的因數：${da.join('、')}。`, L1 + nums(da, 74, [], true)));
   steps.push(st(`再列出 ${b} 的因數：${db.join('、')}。`, L1 + nums(da, 74) + L2 + nums(db, 164, [], true)));
-  steps.push(st(`兩邊都有的是公因數：${cm.join('、')}。最大的是 ${g}，就是最大公因數。${word ? `每段最長 ${g} 公分。` : ''}`,
+  if (cnt) {
+    steps.push(st(`兩邊都有的數就是公因數：${cm.join('、')}，一共 ${cm.length} 個。`,
+      L1 + nums(da, 74, cm, true) + L2 + nums(db, 164, cm, true) + tx(200, 222, `公因數有 ${cm.length} 個`, 'mb-c pop')));
+    return { q: `${a} 和 ${b} 的公因數一共有幾個？`, A: cm.length, unitText: '個', wrong: [cm.length + 1, cm.length - 1, g],
+      explain: `兩個數共同的因數叫公因數。${a} 和 ${b} 的公因數有 ${cm.join('、')}，共 ${cm.length} 個（別忘了 1 也是公因數）。`, steps };
+  }
+  steps.push(st(`兩邊都有的是公因數：${cm.join('、')}。最大的是 ${g}，就是最大公因數。${word ? W.end : ''}`,
     L1 + nums(da, 74, cm, true) + L2 + nums(db, 164, cm, true) + tx(200, 222, `最大公因數 ＝ ${g}`, 'mb-c pop')));
   return {
-    q: word ? `有兩條緞帶，一條長 ${a} 公分，一條長 ${b} 公分。要把兩條都剪成一樣長的小段，而且都不能有剩下，每一小段最長是幾公分？` : `${a} 和 ${b} 的最大公因數是多少？`,
-    A: g, unitText: word ? '公分' : '', wrong: [cm[cm.length - 2], lcm(a, b), a, b - a],
+    q: word ? W.q : `${a} 和 ${b} 的最大公因數是多少？`,
+    A: g, unitText: word ? W.unit : '', wrong: [cm[cm.length - 2], lcm(a, b), a, b - a],
     explain: `兩個數共同的因數叫公因數，最大的那一個叫最大公因數。${a} 和 ${b} 的公因數有 ${cm.join('、')}，最大的是 ${g}。`,
     steps };
 } };
@@ -580,24 +659,31 @@ C.lcm = { unit: 'h5-4', name: '最小公倍數', types: ['fill', 'choice', 'word
   do { a = R.i(3, 15); b = R.i(3, 15); L = lcm(a, b); z = R.i(0, 1); } while (a === b || L === Math.max(a, b) || L / Math.min(a, b) > 8 || (gcd(a, b) === 1 && z));
   if (a > b) [a, b] = [b, a];
   const ma = [], mb = []; for (let x = a; x <= L; x += a) ma.push(x); for (let x = b; x <= L; x += b) mb.push(x);
-  const word = t === 'word';
+  const word = t === 'word', W = [
+    { why: `甲車每 ${a} 分鐘發一班，發車時間是 ${a} 的倍數；乙車是 ${b} 的倍數。要找兩邊第一次一樣的時間，就是最小公倍數。`, end: `所以最少再過 ${L} 分鐘會再同時發車。`, unit: '分鐘',
+      q: `甲公車每 ${a} 分鐘發一班，乙公車每 ${b} 分鐘發一班。早上 7 點兩班車同時發車，最少再過幾分鐘，兩班車會再同時發車？` },
+    { why: `哥哥回到起點的時間是 ${a} 的倍數，弟弟是 ${b} 的倍數。要找兩人第一次同時回到起點的時間，就是最小公倍數。`, end: `所以最少再過 ${L} 分鐘，兩人會同時回到起點。`, unit: '分鐘',
+      q: `哥哥繞操場跑一圈要 ${a} 分鐘，弟弟跑一圈要 ${b} 分鐘。兩人同時從起點出發，最少再過幾分鐘，兩人會同時回到起點？` },
+    { why: `紅燈閃的時間是 ${a} 的倍數，綠燈是 ${b} 的倍數。要找下一次一起閃的時間，就是最小公倍數。`, end: `所以最少再過 ${L} 秒，兩盞燈會再一起閃。`, unit: '秒',
+      q: `聖誕樹上的紅燈每 ${a} 秒閃一次，綠燈每 ${b} 秒閃一次。兩盞燈剛剛同時閃了一下，最少再過幾秒，兩盞燈會再同時閃？` },
+  ][word ? R.i(0, 2) : 0];
   const L1 = tx(20, 34, `${a} 的倍數`, 'mb-l mb-sm'), L2 = tx(20, 124, `${b} 的倍數`, 'mb-l mb-sm');
   const steps = [];
-  if (word) steps.push(st(`甲車每 ${a} 分鐘發一班，發車時間是 ${a} 的倍數；乙車是 ${b} 的倍數。要找兩邊第一次一樣的時間，就是最小公倍數。`, tx(200, 100, `${a} 的倍數 和 ${b} 的倍數`, 'mb-big pop') + tx(200, 150, '第一個相同的數？', 'mb-c fade')));
+  if (word) steps.push(st(W.why, tx(200, 100, `${a} 的倍數 和 ${b} 的倍數`, 'mb-big pop') + tx(200, 150, '第一個相同的數？', 'mb-c fade')));
   steps.push(st(`列出 ${a} 的倍數：${ma.join('、')}……`, L1 + nums(ma, 74, [], true, 8)));
   steps.push(st(`列出 ${b} 的倍數：${mb.join('、')}……`, L1 + nums(ma, 74, [], false, 8) + L2 + nums(mb, 164, [], true, 8)));
-  steps.push(st(`兩邊第一個相同的數是 ${L}，${L} 就是 ${a} 和 ${b} 的最小公倍數。${word ? `所以最少再過 ${L} 分鐘會再同時發車。` : ''}`,
+  steps.push(st(`兩邊第一個相同的數是 ${L}，${L} 就是 ${a} 和 ${b} 的最小公倍數。${word ? W.end : ''}`,
     L1 + nums(ma, 74, [L], true, 8) + L2 + nums(mb, 164, [L], true, 8) + tx(200, 222, `最小公倍數 ＝ ${L}`, 'mb-c pop')));
   return {
-    q: word ? `甲公車每 ${a} 分鐘發一班，乙公車每 ${b} 分鐘發一班。早上 7 點兩班車同時發車，最少再過幾分鐘，兩班車會再同時發車？` : `${a} 和 ${b} 的最小公倍數是多少？`,
-    A: L, unitText: word ? '分鐘' : '', wrong: [a * b, L * 2, gcd(a, b), b, L + a],
+    q: word ? W.q : `${a} 和 ${b} 的最小公倍數是多少？`,
+    A: L, unitText: word ? W.unit : '', wrong: [a * b, L * 2, gcd(a, b), b, L + a],
     explain: `兩個數共同的倍數叫公倍數，最小的那一個叫最小公倍數。${a} 和 ${b} 的倍數第一次相同是 ${L}。`,
     steps };
 } };
 
 /* ---------- 翰林五上 六、整數四則運算 ---------- */
 C.order = { unit: 'h5-6', name: '四則運算的順序', types: ['fill', 'choice', 'word'], make(R, t) {
-  const f = t === 'word' ? 0 : R.i(0, 4);
+  const f = t === 'word' ? R.p([0, 0, 2, 4]) : R.i(0, 4), wc = R.i(0, 1);
   const MUL = '先乘除、後加減', BR = '有括號，要先算括號裡面';
   let a, b, c, q, pre = '', sub, post = '', v1, res, rule, wrong;
   if (f === 0) { b = R.i(12, 45); c = R.i(3, 9); a = R.i(20, 300); pre = `${a} ＋ `; sub = `${b} × ${c}`; v1 = b * c; res = a + v1; rule = MUL; wrong = [(a + b) * c, a + b + c]; }
@@ -611,13 +697,17 @@ C.order = { unit: 'h5-6', name: '四則運算的順序', types: ['fill', 'choice
   const l1 = (an, h) => ln(130, [['＝ ' + pre], [String(v1), h ? 'mb-hlt' : 'mb-c'], [post]], an);
   const l2 = ln(200, [['＝ '], [String(res), 'mb-c']], true);
   const steps = [];
-  if (t === 'word') steps.push(st(`先列式：筆記本的錢 ＋ 原子筆的錢 ＝ ${a} ＋ ${b} × ${c}。`, l0(false)));
+  const WQ = f === 0 ? (wc ? [`先列式：牛奶的錢 ＋ 餅乾的錢 ＝ ${a} ＋ ${b} × ${c}。`, `一包餅乾 ${b} 元。小美買了 ${c} 包餅乾和一瓶 ${a} 元的牛奶，一共要付多少元？`, '元']
+      : [`先列式：筆記本的錢 ＋ 原子筆的錢 ＝ ${a} ＋ ${b} × ${c}。`, `文具店一枝原子筆 ${b} 元。媽媽買了 ${c} 枝原子筆和一本 ${a} 元的筆記本，一共要付多少元？`, '元'])
+    : f === 2 ? [`先列式：每盒的球數 × 盒數 ＝ (${a} ＋ ${b}) × ${c}。`, `每一盒裡有 ${a} 顆紅球和 ${b} 顆藍球，${c} 盒一共有幾顆球？`, '顆']
+    : [`先列式：(全部的錢 － 書的錢) ÷ 人數 ＝ (${a} － ${b}) ÷ ${c}。`, `哥哥有 ${a} 元，買了一本 ${b} 元的書，剩下的錢平分給 ${c} 個弟弟妹妹，每人分到幾元？`, '元'];
+  if (t === 'word') steps.push(st(WQ[0], l0(false)));
   steps.push(st(`${rule}，所以先算 ${subP}。`, l0(true)));
   steps.push(st(`${subP} ＝ ${v1}，把結果寫在下一行，其他的照抄。`, l0(false) + l1(true, false)));
   steps.push(st(`再算 ${mid.replace(/[()]/g, '')} ＝ ${res}。`, l0(false) + l1(false, false) + l2));
   return {
-    q: t === 'word' ? `文具店一枝原子筆 ${b} 元。媽媽買了 ${c} 枝原子筆和一本 ${a} 元的筆記本，一共要付多少元？` : `${expr} ＝ ？`,
-    A: res, unitText: t === 'word' ? '元' : '', wrong,
+    q: t === 'word' ? WQ[1] : `${expr} ＝ ？`,
+    A: res, unitText: t === 'word' ? WQ[2] : '', wrong,
     explain: `${rule}。${expr} 要先算 ${subP} ＝ ${v1}，再算 ${mid.replace(/[()]/g, '')} ＝ ${res}。`, steps };
 } };
 
@@ -638,8 +728,12 @@ C.fracadd = { unit: 'h5-7', name: '異分母分數的加減', types: ['fill', 'c
   if (g > 1) steps.push(st(`${fs(z, L)} 還可以約分：分子、分母同除以 ${g}，得到最簡分數 ${fs(n, m)}。`, bars(true) + eq([...e1, '＝', [n, m]], 40, 190)));
   let q, u = '';
   if (t === 'word') {
-    if (op === '+') q = `哥哥喝了一瓶果汁的 ${ft(a, b)}，弟弟喝了這瓶果汁的 ${ft(c, d)}，兩人一共喝了這瓶果汁的幾分之幾？（用最簡分數表示）`;
-    else { q = `一條繩子長 ${ft(a, b)} 公尺，用掉了 ${ft(c, d)} 公尺，還剩下幾公尺？（用最簡分數表示）`; u = '公尺'; }
+    const w = R.i(0, 2);
+    if (op === '+') q = [`哥哥喝了一瓶果汁的 ${ft(a, b)}，弟弟喝了這瓶果汁的 ${ft(c, d)}，兩人一共喝了這瓶果汁的幾分之幾？`,
+      `小美上午看了一本故事書的 ${ft(a, b)}，下午又看了這本書的 ${ft(c, d)}，這一天一共看了這本書的幾分之幾？`,
+      `一塊菜園，種番茄的地占 ${ft(a, b)}，種玉米的地占 ${ft(c, d)}，番茄和玉米一共占這塊菜園的幾分之幾？`][w] + '（用最簡分數表示）';
+    else { q = [`一條繩子長 ${ft(a, b)} 公尺，用掉了 ${ft(c, d)} 公尺，還剩下幾公尺？`, `一壺水有 ${ft(a, b)} 公升，倒出了 ${ft(c, d)} 公升，還剩下幾公升？`,
+      `從家裡到學校有 ${ft(a, b)} 公里，小華已經走了 ${ft(c, d)} 公里，還要再走幾公里？`][w] + '（用最簡分數表示）'; u = ['公尺', '公升', '公里'][w]; }
   } else q = `${ft(a, b)} ${oc} ${ft(c, d)} ＝ ？（用最簡分數表示）`;
   const w1 = op === '+' ? [a + c, b + d] : [a - c, Math.abs(b - d)];
   return { q, A: [n, m], kind: 'frac', unitText: u,
@@ -690,16 +784,19 @@ C.area = { unit: 'h5-8', name: '平行四邊形、三角形、梯形的面積', 
 C.wholefrac = { unit: 'h5-9', name: '整數乘以分數', types: ['fill', 'choice', 'word'], make(R, t) {
   let b, q, c; do { b = R.i(2, 8); q = R.i(2, 9); c = t === 'fill' && !R.i(0, 2) ? 1 : R.i(1, b - 1); } while (gcd(b, c) > 1);
   const a = b * q, res = q * c, word = t === 'word';
+  const WS = [['公尺', `一條繩子長 ${a} 公尺，用掉了全長的 ${ft(c, b)}，用掉了幾公尺？`], ['片', `一盒餅乾有 ${a} 片，弟弟吃掉了 ${ft(c, b)}，弟弟吃掉了幾片？`],
+    ['元', `爸爸有 ${a} 元，用了其中的 ${ft(c, b)} 買書，買書花了幾元？`], ['位', `班上有 ${a} 位同學，其中 ${ft(c, b)} 是女生，女生有幾位？`]];
+  const ws = WS[word ? R.i(0, a <= 36 ? 3 : 2) : 0];
   const X = 40, W = 320, sw = W / b;
-  const base = (lab, shade, anim) => line(X, 60, X + W, 60) + line(X, 52, X, 68) + line(X + W, 52, X + W, 68) + tx(200, 46, `${a}${word ? ' 公尺' : ''}`) + bar(X, 80, W, 50, b, shade, 'on2', anim) +
+  const base = (lab, shade, anim) => line(X, 60, X + W, 60) + line(X, 52, X, 68) + line(X + W, 52, X + W, 68) + tx(200, 46, `${a}${word ? ' ' + ws[0] : ''}`) + bar(X, 80, W, 50, b, shade, 'on2', anim) +
     (lab ? Array.from({ length: b }, (_, j) => tx(X + sw * (j + .5), 112, q, j < shade ? '' : 'mb-b', lab === 2 ? 'class="mb fade" ' + dl(j, .15) : '')).join('') : '');
   const steps = [
     st(`${fs(c, b)} 的意思是：把 ${a} 平分成 ${b} 份，取其中的 ${c} 份。`, base(0, 0, 'fade')),
     st(`每一份是 ${a} ÷ ${b} ＝ ${q}。`, base(2, 0)),
     st(`取 ${c} 份，就是 ${q} × ${c} ＝ ${res}。所以 ${a} × ${fs(c, b)} ＝ ${res}。`, base(1, c, 'fade') + eq([String(a), '×', [c, b], '＝', [`${a}×${c}`, b], '＝', String(res)], 40, 190, '', 'class="fade"')),
   ];
-  return { q: word ? `一條繩子長 ${a} 公尺，用掉了全長的 ${ft(c, b)}，用掉了幾公尺？` : `${a} × ${ft(c, b)} ＝ ？`,
-    A: res, unitText: word ? '公尺' : '', wrong: [a * c, a * b, c > 1 ? q : res + q, res + c],
+  return { q: word ? ws[1] : `${a} × ${ft(c, b)} ＝ ？`,
+    A: res, unitText: word ? ws[0] : '', wrong: [a * c, a * b, c > 1 ? q : res + q, res + c],
     explain: `${a} × ${ft(c, b)} ＝ ${a} × ${c} ÷ ${b} ＝ ${res}。也可以想成：${a} 平分成 ${b} 份，每份 ${q}，取 ${c} 份是 ${res}。`, steps };
 } };
 
@@ -736,13 +833,18 @@ C.short = { unit: 'n6-1', name: '短除法求最大公因數與最小公倍數',
     return s;
   };
   const steps = [];
-  if (t === 'word') { const z = Math.min(300 / b, 150 / a); steps.push(st(`「剪成一樣大的正方形、沒有剩下」，正方形的邊長要同時是 ${b} 和 ${a} 的因數；邊長最長，就是找最大公因數。`, `<rect x="${(200 - b * z / 2).toFixed(1)}" y="40" width="${(b * z).toFixed(1)}" height="${(a * z).toFixed(1)}" class="mb-shape fade"/>` + tx(200, 32, `長 ${b} 公分`, 'mb-sm') + tx(200 + b * z / 2 + 8, 40 + a * z / 2, `寬 ${a}`, 'mb-sm mb-l'))); }
+  const sw = t === 'word' ? R.i(0, 2) : 0;
+  if (t === 'word' && sw === 1) steps.push(st(`糖果和餅乾都要剛好分完，人數要同時是 ${a} 和 ${b} 的因數；要分給「最多」人，就是找最大公因數。`, tx(200, 90, `${a} 顆糖果、${b} 片餅乾`, 'mb-big pop') + tx(200, 150, '人數 ＝ 最大公因數', 'mb-c fade')));
+  if (t === 'word' && sw === 2) steps.push(st(`正方形的邊長要同時是 ${a} 和 ${b} 的倍數；邊長「最短」，就是找最小公倍數。`, tx(200, 90, `磁磚 長 ${b}、寬 ${a}`, 'mb-big pop') + tx(200, 150, '邊長 ＝ 最小公倍數', 'mb-c fade')));
+  if (t === 'word' && sw === 0) { const z = Math.min(300 / b, 150 / a); steps.push(st(`「剪成一樣大的正方形、沒有剩下」，正方形的邊長要同時是 ${b} 和 ${a} 的因數；邊長最長，就是找最大公因數。`, `<rect x="${(200 - b * z / 2).toFixed(1)}" y="40" width="${(b * z).toFixed(1)}" height="${(a * z).toFixed(1)}" class="mb-shape fade"/>` + tx(200, 32, `長 ${b} 公分`, 'mb-sm') + tx(200 + b * z / 2 + 8, 40 + a * z / 2, `寬 ${a}`, 'mb-sm mb-l'))); }
   steps.push(st(`把 ${a} 和 ${b} 並排寫好，找一個兩個數都能整除的質數。`, ladder(1)));
   ps.forEach((p, i) => steps.push(st(`${rows[i][0]} 和 ${rows[i][1]} 都能被 ${p} 整除：${rows[i][0]} ÷ ${p} ＝ ${rows[i + 1][0]}，${rows[i][1]} ÷ ${p} ＝ ${rows[i + 1][1]}。${i === ps.length - 1 ? `${x} 和 ${y} 除了 1 以外沒有公因數，停下來。` : ''}`, ladder(i + 2))));
   const gS = st(`左邊的數全部乘起來：${ps.join(' × ')} ＝ ${g}，就是最大公因數。`, ladder(rows.length, 'g') + tx(200, 228, `最大公因數 ＝ ${ps.join(' × ')} ＝ ${g}`, 'mb-c pop'));
   const lS = st(`左邊的數和最下面的數全部乘起來：${ps.join(' × ')} × ${x} × ${y} ＝ ${L}，就是最小公倍數。`, ladder(rows.length, 'L') + tx(200, 228, `最小公倍數 ＝ ${ps.join(' × ')} × ${x} × ${y} ＝ ${L}`, 'mb-c pop'));
   if (t === 'fill') { steps.push(gS, lS); return { q: `用短除法求 ${a} 和 ${b} 的最大公因數和最小公倍數。`, A: [g, L], kind: 'pair', blanks: [{ pre: '最大公因數 ' }, { pre: '最小公倍數 ' }], explain: `短除法：左邊的質數相乘 ＝ 最大公因數 ${g}；左邊的質數和最下面的數全部相乘 ＝ 最小公倍數 ${L}。`, steps }; }
   if (t === 'choice') { steps.push(lS); return { q: `${a} 和 ${b} 的最小公倍數是多少？`, A: L, wrong: [a * b, g, L * 2, L / 2], explain: `用短除法：${ps.join(' × ')} × ${x} × ${y} ＝ ${L}。直接 ${a} × ${b} 會太大，因為共同的部分乘了兩次。`, steps }; }
+  if (sw === 1) { steps.push(gS); return { q: `老師有 ${a} 顆糖果和 ${b} 片餅乾，要平分給一些小朋友，兩種都要剛好分完。最多可以分給幾位小朋友？`, A: g, unitText: '位', wrong: [L, a, Math.max(2, g / 2), x], explain: `人數要是 ${a} 和 ${b} 的公因數，最多就是最大公因數 ${g} 位。`, steps }; }
+  if (sw === 2) { steps.push(lS); return { q: `用很多塊長 ${b} 公分、寬 ${a} 公分的長方形磁磚，同一個方向排好，拼成一個正方形。這個正方形的邊長最短是幾公分？`, A: L, unitText: '公分', wrong: [a * b, g, L * 2, b], explain: `正方形的邊長要是 ${a} 和 ${b} 的公倍數，最短就是最小公倍數 ${L} 公分。`, steps }; }
   steps.push(gS);
   return { q: `有一張長 ${b} 公分、寬 ${a} 公分的長方形紙，要剪成大小一樣的正方形，而且沒有剩下。正方形的邊長最長是幾公分？`, A: g, unitText: '公分', wrong: [L, a, Math.max(2, g / 2), x], explain: `邊長要是 ${a} 和 ${b} 的公因數，最長就是最大公因數 ${g} 公分。`, steps };
 } };
@@ -768,7 +870,10 @@ C.fracdiv = { unit: 'n6-2', name: '分數的除法', types: ['fill', 'choice', '
   const N = a * d, M = b * c, g = gcd(N, M), n = N / g, m = M / g;
   const L0 = eq([[a, b], '÷', [c, d]], 40, Ys[0]), L1 = an => eq(['＝', [a, b], '×', [d, c]], 40, Ys[1], '', an ? 'class="fade"' : ''), L2 = an => eq(['＝', [N, M]], 40, Ys[2], '', an ? 'class="fade"' : '');
   const steps = [];
-  if (k === 2) steps.push(st(`「每 ${fs(c, d)} 公尺剪一段」，要算 ${fs(a, b)} 裡面有幾個 ${fs(c, d)}，用除法：${fs(a, b)} ÷ ${fs(c, d)}。`, L0));
+  const FW = [['公尺', '剪一段', '段', `一條緞帶長 ${ft(a, b)} 公尺，每 ${ft(c, d)} 公尺剪成一段，可以剪成幾段？`, '剪成'],
+    ['公升', '倒一杯', '杯', `一瓶果汁有 ${ft(a, b)} 公升，每杯倒 ${ft(c, d)} 公升，可以倒滿幾杯？`, '倒滿'],
+    ['公斤', '做一個蛋糕', '個', `一包麵粉有 ${ft(a, b)} 公斤，做一個蛋糕要用 ${ft(c, d)} 公斤，剛好可以做幾個蛋糕？`, '做']][k === 2 ? R.i(0, 2) : 0];
+  if (k === 2) steps.push(st(`「每 ${fs(c, d)} ${FW[0]}${FW[1]}」，要算 ${fs(a, b)} 裡面有幾個 ${fs(c, d)}，用除法：${fs(a, b)} ÷ ${fs(c, d)}。`, L0));
   steps.push(st(`除以一個分數，等於乘以它的倒數。${fs(c, d)} 的倒數是 ${fs(d, c)}（分子和分母交換）。`, L0 + L1(true)));
   steps.push(st(`分子乘分子、分母乘分母：${a} × ${d} ＝ ${N}，${b} × ${c} ＝ ${M}。`, L0 + L1() + L2(true)));
   if (k === 1) {
@@ -778,9 +883,9 @@ C.fracdiv = { unit: 'n6-2', name: '分數的除法', types: ['fill', 'choice', '
       wrong: [[a * c / gcd(a * c, b * d), b * d / gcd(a * c, b * d)], [m, n], g > 1 ? [N, M] : [n, m + 1], [n + 1, m]],
       explain: `除以一個分數等於乘以它的倒數：${ft(a, b)} ÷ ${ft(c, d)} ＝ ${ft(a, b)} × ${ft(d, c)} ＝ ${ft(N, M)}${g > 1 ? ` ＝ ${ft(n, m)}` : ''}。`, steps };
   }
-  steps.push(st(`${N} ÷ ${M} ＝ ${q}，所以可以剪成 ${q} 段。`, L0 + L1() + L2() + eq(['＝', String(q)], 40, Ys[3], 'mb-c', 'class="fade"')));
-  return { q: `一條緞帶長 ${ft(a, b)} 公尺，每 ${ft(c, d)} 公尺剪成一段，可以剪成幾段？`, A: q, unitText: '段', wrong: [q + 1, q * 2, q - 1],
-    explain: `${ft(a, b)} ÷ ${ft(c, d)} ＝ ${ft(a, b)} × ${ft(d, c)} ＝ ${ft(N, M)} ＝ ${q}，可以剪成 ${q} 段。`, steps };
+  steps.push(st(`${N} ÷ ${M} ＝ ${q}，所以可以${FW[4]} ${q} ${FW[2]}。`, L0 + L1() + L2() + eq(['＝', String(q)], 40, Ys[3], 'mb-c', 'class="fade"')));
+  return { q: FW[3], A: q, unitText: FW[2], wrong: [q + 1, q * 2, q - 1],
+    explain: `${ft(a, b)} ÷ ${ft(c, d)} ＝ ${ft(a, b)} × ${ft(d, c)} ＝ ${ft(N, M)} ＝ ${q}，可以${FW[4]} ${q} ${FW[2]}。`, steps };
 } };
 
 /* ---------- 南一六上 3、小數的除法 ---------- */
@@ -804,7 +909,9 @@ C.decdiv = { unit: 'n6-3', name: '小數的除法', types: ['fill', 'choice', 'w
   const arr = (x) => `<path d="M${x} 86V138" class="mb-arw"/><path d="M${x - 6} 130L${x} 140L${x + 6} 130" class="mb-arw"/>` + tx(x + 34, 118, '× 10', 'mb-c mb-sm');
   const bot = (an) => tx(110, 172, D, 'mb-big' + (an ? ' fade' : '')) + tx(190, 172, '÷', 'mb-big') + tx(270, 172, E, 'mb-big' + (an ? ' fade' : ''));
   const word = t === 'word';
-  return { q: word ? `一桶果汁有 ${dv} 公升，每 ${e} 公升倒成一瓶，可以倒成幾瓶？` : `${dv} ÷ ${e} ＝ ？`, A: q, unitText: word ? '瓶' : '',
+  const DW = [['瓶', `一桶果汁有 ${dv} 公升，每 ${e} 公升倒成一瓶，可以倒成幾瓶？`], ['段', `一條繩子長 ${dv} 公尺，每 ${e} 公尺剪成一段，可以剪成幾段？`],
+    ['包', `一袋米重 ${dv} 公斤，每 ${e} 公斤裝成一小包，可以裝成幾包？`]][word ? R.i(0, 2) : 0];
+  return { q: word ? DW[1] : `${dv} ÷ ${e} ＝ ？`, A: q, unitText: word ? DW[0] : '',
     wrong: [fix2(q / 10), q * 10, q + 1],
     explain: `除數是小數時，被除數和除數同時乘以 10，商不變：${dv} ÷ ${e} ＝ ${D} ÷ ${E} ＝ ${q}。`,
     steps: [
@@ -868,13 +975,16 @@ C.ratio = { unit: 'n6-5', name: '比值與最簡整數比', types: ['fill', 'cho
   };
   const steps = [];
   if (k === 2) steps.push(st(`前項、後項是小數，先同時乘以 10 變成整數：${sa}：${sb} ＝ ${a}：${b}。`, tx(200, 90, `${sa} ： ${sb}`, 'mb-big') + tx(200, 160, `＝ ${a} ： ${b}`, 'mb-big mb-b fade') + tx(320, 126, '同乘以 10', 'mb-sm mb-c')));
-  if (k === 3) steps.push(st(`柳橙汁在前、水在後，先寫成比：${a}：${b}。`, tx(200, 120, `柳橙汁 ： 水 ＝ ${a} ： ${b}`, 'mb-big pop')));
+  const RW = [['柳橙汁', '水', `調一杯飲料，用了 ${a} 毫升柳橙汁和 ${b} 毫升水。柳橙汁和水的最簡整數比是多少？`],
+    ['麵粉', '糖', `做蛋糕用了 ${a} 公克麵粉和 ${b} 公克糖。麵粉和糖的最簡整數比是多少？`],
+    ['藍色', '白色', `調水彩用了 ${a} 毫升藍色顏料和 ${b} 毫升白色顏料。藍色和白色顏料的最簡整數比是多少？`]][k === 3 ? R.i(0, 2) : 0];
+  if (k === 3) steps.push(st(`${RW[0]}在前、${RW[1]}在後，先寫成比：${a}：${b}。`, tx(200, 120, `${RW[0]} ： ${RW[1]} ＝ ${a} ： ${b}`, 'mb-big pop')));
   steps.push(st(`${a} 和 ${b} 的最大公因數是 ${g}，把它們都看成一份一份的 ${g}。`, blocks(false)));
   if (k === 0) steps.push(st(`比值 ＝ 前項 ÷ 後項 ＝ ${a} ÷ ${b} ＝ ${fs(a, b)}，約分後是 ${fs(x, y)}。`, blocks(true) + eq([`${a} ÷ ${b}`, '＝', [a, b], '＝', [x, y]], 60, 200, '', 'class="fade"')));
   else steps.push(st(`前項和後項同時除以 ${g}：${a} ÷ ${g} ＝ ${x}，${b} ÷ ${g} ＝ ${y}，最簡整數比是 ${x}：${y}。`, blocks(true) + tx(200, 215, `${a} ： ${b} ＝ ${x} ： ${y}`, 'mb-big mb-c pop')));
   if (k === 0) return { q: `${a}：${b} 的比值是多少？（用最簡分數表示）`, A: [x, y], kind: 'frac', wrong: [[y, x], [a, b], [x, y + 1], [x + 1, y]],
     explain: `比值 ＝ 前項 ÷ 後項 ＝ ${a} ÷ ${b} ＝ ${ft(a, b)} ＝ ${ft(x, y)}。`, steps };
-  return { q: k === 3 ? `調一杯飲料，用了 ${a} 毫升柳橙汁和 ${b} 毫升水。柳橙汁和水的最簡整數比是多少？` : `把 ${sa}：${sb} 化成最簡整數比。`,
+  return { q: k === 3 ? RW[2] : `把 ${sa}：${sb} 化成最簡整數比。`,
     A: [x, y], kind: 'pair', blanks: [{ suf: ' ：' }, {}], wrong: [[y, x], [x * 2, y * 2], [a, b], [x + 1, y]],
     explain: `${pre ? `先同乘以 10 變成 ${a}：${b}，` : ''}前項和後項同除以最大公因數 ${g}：${a}：${b} ＝ ${x}：${y}。`, steps };
 } };
@@ -918,6 +1028,81 @@ C.speed = { unit: 'n6-7', name: '速率、距離與時間', types: ['fill', 'cho
   const A = [v, d, h][k], wrong = [[d * h, d + h, v + 5], [v + h, v * (h + 1), d - v], [h + 1, h * 2, d - v]][k];
   return { q: word ? qw[k] : qf[k], A, unitText: k === 2 ? '小時' : '公里', wrong,
     explain: '速率 ＝ 距離 ÷ 時間，距離 ＝ 速率 × 時間，時間 ＝ 距離 ÷ 速率。', steps };
+} };
+
+/* =====================================================================
+   變化題：同一個單元，用不同方式問（反過來問、數一數有幾個…）
+   ===================================================================== */
+C.multcnt = { unit: 'h5-2', name: '數一數有幾個倍數', types: ['fill', 'choice'], make(R, t) {
+  const k = R.p([3, 4, 6, 7, 8, 9, 12, 15]), N = R.p([50, 60, 80, 100, 120]), q = Math.floor(N / k), r = N % k;
+  const show = [1, 2, 3].map(j => k * j);
+  return { q: `從 1 到 ${N}，${k} 的倍數一共有幾個？`, A: q, unitText: '個', wrong: [q + 1, q - 1, r || q + 2],
+    explain: `${k} 的倍數是 ${show.join('、')}……，看 ${N} 裡面有幾個 ${k}：${N} ÷ ${k} ＝ ${q}${r ? ` 餘 ${r}` : ''}，所以有 ${q} 個。`,
+    steps: [
+      st(`${k} 的倍數是 ${k} × 1、${k} × 2、${k} × 3……，也就是 ${show.join('、')}……`, show.map((v, i) => tx(90 + i * 90, 90, v, 'mb-big fade', dl(i, .3))).join('') + tx(360, 90, '……', 'mb-big')),
+      st(`要知道到 ${N} 為止有幾個，就算 ${N} 裡面有幾個 ${k}：${N} ÷ ${k} ＝ ${q}${r ? ` 餘 ${r}` : ''}。`, tx(200, 90, `${N} ÷ ${k} ＝ ${q}${r ? ` 餘 ${r}` : ''}`, 'mb-big pop')),
+      st(`所以最大的倍數是 ${k} × ${q} ＝ ${k * q}，一共有 ${q} 個。${r ? '餘數不夠再湊一個，不用算。' : ''}`, tx(200, 90, `${N} ÷ ${k} ＝ ${q}${r ? ` 餘 ${r}` : ''}`, 'mb-big') + tx(200, 160, `${k} × ${q} ＝ ${k * q}`, 'mb-b fade') + tx(200, 210, `共 ${q} 個`, 'mb-c mb-big pop')),
+    ] };
+} };
+
+C.arearev = { unit: 'h5-8', name: '知道面積，求高', types: ['fill', 'choice'], make(R, t) {
+  const k = R.i(0, 1), B = R.i(4, 12); let Hh; do { Hh = R.i(3, 9); } while (k && B * Hh % 2);
+  const A = k ? B * Hh / 2 : B * Hh, nm = k ? '三角形' : '平行四邊形';
+  const u = Math.min(300 / (B + 2), 140 / Hh), x0 = (400 - (B + 2) * u) / 2, yb = 200, y0 = yb - Hh * u, S = k ? B / 2 : 2;
+  const pts = k ? [[x0, yb], [x0 + B * u, yb], [x0 + S * u, y0]] : [[x0, yb], [x0 + B * u, yb], [x0 + (B + S) * u, y0], [x0 + S * u, y0]];
+  const fig = poly(pts, 'mb-shape') + line(x0 + S * u, y0, x0 + S * u, yb, 'mb-dash') + tx(x0 + S * u + 8, (y0 + yb) / 2 + 6, '高 ？', 'mb-l mb-c') + tx(x0 + B * u / 2, yb + 24, `底 ${B} 公分`, 'mb-sm');
+  const f = k ? '面積 ＝ 底 × 高 ÷ 2' : '面積 ＝ 底 × 高', rv = k ? `高 ＝ 面積 × 2 ÷ 底 ＝ ${A} × 2 ÷ ${B}` : `高 ＝ 面積 ÷ 底 ＝ ${A} ÷ ${B}`;
+  return { q: `一個${nm}的面積是 ${A} 平方公分，底是 ${B} 公分，高是多少公分？`, A: Hh, unitText: '公分', fig,
+    wrong: k ? [Hh / 2 > 1 && Number.isInteger(Hh / 2) ? Hh / 2 : Hh + 1, A - B, Hh * 2] : [A * B, Hh * 2, A - B],
+    explain: `${f}，反過來就是 ${rv} ＝ ${Hh}。`,
+    steps: [
+      st(`先想${nm}的面積公式：${f}。`, fig + tx(200, 30, f, 'mb-b pop')),
+      st(k ? `面積是 ${A}，所以 ${B} × 高 ÷ 2 ＝ ${A}。先把 ÷ 2 還原：${B} × 高 ＝ ${A} × 2 ＝ ${A * 2}。` : `面積是 ${A}，所以 ${B} × 高 ＝ ${A}。`, fig + tx(200, 30, k ? `${B} × 高 ＝ ${A * 2}` : `${B} × 高 ＝ ${A}`, 'mb-b fade')),
+      st(`再用除法求高：${rv} ＝ ${Hh} 公分。`, fig.replace('高 ？', `高 ${Hh}`) + tx(200, 30, `${rv} ＝ ${Hh}`, 'mb-c pop')),
+    ] };
+} };
+
+C.secdeg = { unit: 'h5-10', name: '知道扇形占幾分之幾，求圓心角', types: ['fill', 'choice'], make(R, t) {
+  const [n, d] = R.p([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5], [1, 6], [5, 6], [1, 8], [3, 8], [1, 12], [5, 12]]), th = 360 * n / d;
+  const cx = 120, cy = 120, r = 90, [lx, ly] = arcPt(cx, cy, 45, th / 2);
+  const base = sector(cx, cy, r, 360, 'mb-seg');
+  return { q: `一個扇形是整個圓的 ${ft(n, d)}，它的圓心角是幾度？`, A: th, unitText: '度', wrong: [180 * n / d, 360 / d, th + 30, 100 * n / d].filter(Number.isInteger),
+    explain: `一整圈是 360 度，扇形是圓的 ${ft(n, d)}，圓心角就是 360 × ${ft(n, d)} ＝ ${th} 度。`,
+    steps: [
+      st('一整個圓的圓心角是 360 度。', base + `<circle cx="${cx}" cy="${cy}" r="30" class="mb-ring mb-trace" pathLength="100"/>` + tx(300, 120, '一圈 ＝ 360°', 'mb-big fade')),
+      st(`把 360 度平分成 ${d} 份，每份是 360 ÷ ${d} ＝ ${360 / d} 度。`, base + Array.from({ length: d }, (_, j) => { const [x, y] = arcPt(cx, cy, r, j * 360 / d); return line(cx, cy, x, y, 'mb-ln fade', dl(j, .1)); }).join('') + tx(300, 120, `每份 ${360 / d}°`, 'mb-big fade')),
+      st(`取 ${n} 份，就是 ${360 / d} × ${n} ＝ ${th} 度。`, base + sector(cx, cy, r, th, 'mb-sec pop') + tx(lx, ly + 6, `${th}°`, 'mb-sm') + tx(300, 120, `${360 / d} × ${n} ＝ ${th}`, 'mb-c mb-big pop')),
+    ] };
+} };
+
+C.circrev = { unit: 'n6-4', name: '知道圓周長，求直徑或半徑', types: ['fill', 'choice'], make(R, t) {
+  const r = R.i(2, 15), d = r * 2, per = fix2(d * 3.14), k = R.i(0, 1);
+  const cx = 200, cy = 112, cr = 80, base = `<circle cx="${cx}" cy="${cy}" r="${cr}" class="mb-seg"/><circle cx="${cx}" cy="${cy}" r="${cr}" class="mb-ring"/>`;
+  return { q: `一個圓的圓周長是 ${per} 公分，它的${k ? '半徑' : '直徑'}是多少公分？（圓周率用 3.14）`, A: k ? r : d, unitText: '公分', wrong: k ? [d, r + 1, fix2(per / 2)] : [r, d + 2, fix2(per / 2)],
+    explain: `圓周長 ＝ 直徑 × 3.14，反過來，直徑 ＝ 圓周長 ÷ 3.14 ＝ ${per} ÷ 3.14 ＝ ${d}。${k ? `半徑是直徑的一半：${d} ÷ 2 ＝ ${r}。` : ''}`,
+    steps: [
+      st('圓周長 ＝ 直徑 × 3.14。現在知道圓周長，要反過來求直徑。', base + tx(200, 225, '圓周長 ＝ 直徑 × 3.14', 'mb-b pop')),
+      st(`直徑 ＝ 圓周長 ÷ 3.14 ＝ ${per} ÷ 3.14 ＝ ${d}。`, base + line(cx - cr, cy, cx + cr, cy, 'mb-ln mb-b2 fade') + tx(cx, cy - 8, `直徑 ${d}`, 'mb-sm') + tx(200, 225, `${per} ÷ 3.14 ＝ ${d}`, 'mb-c mb-big pop')),
+      ...(k ? [st(`題目問半徑，半徑是直徑的一半：${d} ÷ 2 ＝ ${r} 公分。`, base + line(cx, cy, cx + cr, cy, 'mb-ln mb-b2') + tx(cx + cr / 2, cy - 8, `半徑 ${r}`, 'mb-sm') + tx(200, 225, `${d} ÷ 2 ＝ ${r}`, 'mb-c mb-big pop'))] : []),
+    ] };
+} };
+
+C.ratiofind = { unit: 'n6-5', name: '相等的比，求未知的一項', types: ['fill', 'word'], make(R, t) {
+  let x, y; do { x = R.i(1, 9); y = R.i(2, 9); } while (x === y || gcd(x, y) > 1);
+  const m = R.i(2, 8), a = x * m, b = y * m, word = t === 'word';
+  const ctx = R.p([['男生', '女生', '人'], ['紅色珠子', '藍色珠子', '顆'], ['大人', '小孩', '人']]);
+  const bw = Math.min(40, 260 / Math.max(x, y));
+  const blocks = (lab) => tx(20, 62, word ? ctx[0] : '前項', 'mb-l mb-sm') + tx(20, 142, word ? ctx[1] : '後項', 'mb-l mb-sm') +
+    Array.from({ length: x }, (_, j) => `<rect x="${(110 + j * bw).toFixed(1)}" y="40" width="${(bw - 4).toFixed(1)}" height="36" rx="6" class="mb-bar1 fade" ${dl(j, .08)}/>` + (lab ? tx(110 + j * bw + bw / 2 - 2, 64, m, 'mb-sm mb-w') : '')).join('') +
+    Array.from({ length: y }, (_, j) => `<rect x="${(110 + j * bw).toFixed(1)}" y="120" width="${(bw - 4).toFixed(1)}" height="36" rx="6" class="mb-bar2 fade" ${dl(j, .08)}/>` + (lab ? tx(110 + j * bw + bw / 2 - 2, 144, m, 'mb-sm mb-w') : '')).join('');
+  return { q: word ? `${ctx[0]}和${ctx[1]}的數量比是 ${x}：${y}。${ctx[0]}有 ${a} ${ctx[2]}，${ctx[1]}有幾${ctx[2]}？` : `${x}：${y} ＝ ${a}：□，□ 是多少？`,
+    A: b, unitText: word ? ctx[2] : '', wrong: [a + (y - x), y * a, b + m],
+    explain: `${x} 變成 ${a} 是乘以 ${m}，後項也要乘以 ${m}：${y} × ${m} ＝ ${b}。`,
+    steps: [
+      st(`${x}：${y} 的意思是：${word ? ctx[0] : '前項'}有 ${x} 份，${word ? ctx[1] : '後項'}有 ${y} 份，每一份一樣大。`, blocks(false)),
+      st(`${word ? ctx[0] : '前項'}是 ${a}，${x} 份是 ${a}，每一份就是 ${a} ÷ ${x} ＝ ${m}。`, blocks(true) + tx(200, 200, `每份 ＝ ${a} ÷ ${x} ＝ ${m}`, 'mb-b pop')),
+      st(`${word ? ctx[1] : '後項'}有 ${y} 份：${y} × ${m} ＝ ${b}。所以 ${x}：${y} ＝ ${a}：${b}。`, blocks(true) + tx(200, 200, `${y} × ${m} ＝ ${b}`, 'mb-c mb-big pop')),
+    ] };
 } };
 
 /* =====================================================================
@@ -1331,6 +1516,31 @@ function say(t) {
   try { const s = window.speechSynthesis; if (!s) return; s.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; u.rate = .92; const v = s.getVoices().find(v => /zh[-_]TW/i.test(v.lang)); if (v) u.voice = v; s.speak(u); } catch (e) {}
 }
 
+const FUNPRE = ['噹噹噹，重點來囉！', '注意注意，敲黑板！', '嘿嘿，記起來喔！'];
+function speakSegs(segs) {
+  try {
+    const sy = window.speechSynthesis; if (!sy) return; sy.cancel();
+    const v = sy.getVoices().find(v => /zh[-_]TW/i.test(v.lang));
+    segs.forEach((g, i) => {
+      const u = new SpeechSynthesisUtterance(g.fun ? FUNPRE[i % FUNPRE.length] + g.t : g.t);
+      u.lang = 'zh-TW'; if (v) u.voice = v;
+      u.rate = g.fun ? 1.15 : .92; u.pitch = g.fun ? 1.9 : 1;
+      sy.speak(u);
+    });
+  } catch (e) {}
+}
+const segsOf = t => String(t).split(/\[\[(.+?)\]\]/).map((x, i) => ({ t: x, fun: i % 2 === 1 })).filter(g => g.t.trim());
+const noteOf = (subj, skill) => ((BANK[subj] || {}).notes || {})[skill];
+function noteHtml(subj, skill) {
+  const n = noteOf(subj, skill); if (!n) return '';
+  const nm = (BANK[subj].skills[skill] || {}).name || skill;
+  const key = esc(subj + ':' + skill);
+  return `<div class="knote"><h3>課本重點：${esc(nm)}</h3><p class="src">依課本單元改寫的重點整理，不是課本原文。點黃色重點會用搞笑聲音唸。</p>
+    ${n.paras.map((t, i) => `<p class="par"><button class="spk" data-a="npar" data-v="${key}|${i}" aria-label="朗讀這段">朗讀</button><span>${segsOf(t).map(g => g.fun ? `<mark data-a="nmark" data-v="${esc(g.t)}">${esc(g.t)}</mark>` : esc(g.t)).join('')}</span></p>`).join('')}
+    ${(n.fun || []).map((f, i) => `<div class="funbox"><span>${esc(f)}</span><button class="btn" data-a="nfun" data-v="${key}|${i}">搞笑口訣唸給我聽</button></div>`).join('')}
+    <div class="navrow"><button class="btn pri" data-a="nall" data-v="${key}">整段唸給我聽</button><button class="btn" data-a="nstop">停止朗讀</button></div></div>`;
+}
+
 /* ================= 存檔（只存在這台裝置的瀏覽器） ================= */
 const KEY = 'xiaoxuetang.v1';
 let DB = null;
@@ -1662,6 +1872,7 @@ function vResult() {
       <div><div class="say"><div class="mascot sm">${MASCOT[K.mascot]}</div><div class="bubble hand" style="font-size:22px">${msg}</div></div>
         <div class="figs"><div><b>${Q.ok} / ${n}</b><span>答對題數</span></div><div><b>${p}%</b><span>答對率</span></div><div><b>${mmss(Q.secs)}</b><span>花費時間</span></div><div><b>${STAR}+${Q.stars}</b><span>獲得星星</span></div></div></div>
     </div>
+    ${(() => { const ks = [...new Set(Q.items.filter(it => !it.ok).map(it => { const q = rq(it); return q.subj + '|' + q.skill; }))].filter(k => noteOf(...k.split('|'))); return ks.length ? `<h2 style="margin:24px 0 4px">錯題的課本重點</h2><p class="hint">把錯的觀念再讀一次，點「朗讀」聽一聽。</p>${ks.map(k => noteHtml(...k.split('|'))).join('')}` : ''; })()}
     <h2 style="margin:24px 0 4px">逐題檢討</h2>
     ${Q.items.map((it, i) => { const q = rq(it); return `<div class="item ${it.ok ? '' : 'bad'}">
       <h3><span class="mark ${it.ok ? 'ok' : 'bad'}">${it.ok ? '對' : '錯'}</span><span>${i + 1}. ${extTag(q)} ${esc(q.q)}${it.pts ? `<span class="pts" style="color:var(--mute)">（${it.pts} 分）</span>` : ''}</span></h3>
@@ -1688,7 +1899,7 @@ function vPrac() {
             <b class="hand" style="font-size:24px">${R.mastered ? '連續答對兩次，這個題型「已掌握」！' : R.ok ? '答對了！' : '這題還要再想想。'}</b>
             ${R.gained ? `<p style="margin:4px 0">${STAR} +${R.gained}${R.mastered ? '，還得到一枚徽章！' : ''}</p>` : ''}
             ${R.ok ? '' : `<p style="margin:4px 0">正確答案：<b>${esc(rightText(q))}</b></p>`}
-            <p style="margin:4px 0">${esc(q.explain || '')}</p></div></div>
+            <p style="margin:4px 0">${esc(q.explain || '')}</p></div></div>${R.ok ? '' : noteHtml(q.subj, q.skill)}
           <div class="navrow">${R.mastered ? '' : '<button class="btn pri" data-a="sim" data-v="' + esc(P.key) + '">再練一題相似題</button>'}<button class="btn" data-a="animq">看動畫教學</button><span class="sp"></span>${P.from === 'result' ? '<button class="btn" data-a="back">回成績單</button>' : ''}<button class="btn" data-a="wb">回錯題本</button></div>`
         : `<div class="navrow"><button class="btn pri" data-a="psubmit" ${has ? '' : 'disabled'} id="psub">送出答案</button><button class="btn" data-a="animq">先看動畫教學</button>
             ${S.mode === 'key' ? `<button class="btn" data-a="padtoggle">${S.padOn ? '收起草稿紙' : '打開草稿紙'}</button>` : ''}</div>`}
@@ -1704,7 +1915,7 @@ function vWB() {
       <div class="row"><span class="pill">${SUBJ[w.subj]}</span><span class="pill">${bookName(w.book || 'hanlin-5a')}</span></div>
       <h3 class="hand" style="font-size:22px;margin-top:8px">${esc(sk.name || w.skill)}</h3>
       <p>錯過 ${w.miss} 次・連續答對 <span class="streak">${[0, 1].map(i => `<i class="${w.streak > i ? 'on' : ''}"></i>`).join('')}</span></p>
-      <div class="navrow"><button class="btn pri" data-a="sim" data-v="${esc(key)}">練相似題</button><button class="btn" data-a="animsk" data-v="${esc(key)}">看動畫教學</button></div></div>`; };
+      <div class="navrow"><button class="btn pri" data-a="sim" data-v="${esc(key)}">練相似題</button><button class="btn" data-a="animsk" data-v="${esc(key)}">看動畫教學</button>${noteOf(w.subj, w.skill) ? `<button class="btn" data-a="notesk" data-v="${esc(key)}">課本重點</button>` : ''}</div></div>`; };
   return `<main><div class="wrap">
     <div class="say" style="margin-bottom:16px"><div class="mascot sm">${MASCOT[K.mascot]}</div><div class="bubble hand" style="font-size:22px">${todo.length ? `${esc(S.kid)} 的錯題本有 ${todo.length} 種題型要加強。同一種題型連續答對 2 次，就會變成「已掌握」。` : `${esc(S.kid)} 的錯題本目前是空的，太棒了！`}</div></div>
     ${todo.length ? `<h2>加強中</h2><div class="wbgrid">${todo.map(card).join('')}</div>` : ''}
@@ -1722,6 +1933,7 @@ function vAnim() {
     <div class="ctrl"><button class="btn" data-a="aprev" ${A.i ? '' : 'disabled'}>上一步</button><button class="btn" data-a="areplay">重播</button><button class="btn pri" data-a="anext" ${A.i < A.steps.length - 1 ? '' : 'disabled'}>下一步</button><button class="btn" data-a="asay">唸給我聽</button>${A.teach ? '<button class="btn warn" data-a="teachdone">我看懂了，開始作答</button>' : ''}</div>
   </div></div>`;
 }
+function vNote() { return `<div class="ov" data-a="ovclose"><div class="panel" role="dialog" aria-label="課本重點"><div class="head"><h2>課本重點整理</h2><button class="btn" data-a="closenote">關閉</button></div>${noteHtml(...S.note.split(':'))}</div></div>`; }
 function openAnim(q, teach) { S.anim = { steps: stepsOf(q), i: 0, title: skillName(q), teach: !!teach }; render(); }
 function maybeTeach() {
   const it = (S.view === 'quiz' && S.quiz && !S.quiz.done) || S.view === 'prac' ? curItem() : null;
@@ -1778,6 +1990,7 @@ function render() {
   else h += ({ home: vHome, quiz: vQuiz, paper: vPaper, result: vResult, prac: vPrac, wb: vWB }[S.view] || vHome)();
   maybeTeach();
   if (S.anim) h += vAnim();
+  else if (S.note) h += vNote();
   const oldPad = $('#pad');
   if (oldPad && PAD.key) { try { PAD.snaps[PAD.key] = oldPad.toDataURL(); } catch (e) {} }
   $('#app').innerHTML = h;
@@ -1840,11 +2053,18 @@ document.addEventListener('click', e => {
     case 'anext': S.anim.i++; break;
     case 'areplay': drawStep(); return;
     case 'asay': { const st = S.anim.steps[S.anim.i]; if (st) say(st.say); return; }
-    case 'teachdone': case 'closeanim': case 'ovclose': { const ci = curItem(); if (S.anim && S.anim.teach && ci) ci.seen = true; } S.anim = null; try { speechSynthesis.cancel(); } catch (err) {} break;
+    case 'teachdone': case 'closeanim': case 'ovclose': S.note = null; { const ci = curItem(); if (S.anim && S.anim.teach && ci) ci.seen = true; } S.anim = null; try { speechSynthesis.cancel(); } catch (err) {} break;
     case 'sim': newPrac(v, S.view === 'result' ? 'result' : S.view === 'prac' ? undefined : 'wb'); window.scrollTo(0, 0); break;
     case 'psubmit': submitPrac(); return;
     case 'back': S.view = 'result'; break;
     case 'fix': { const x = S.quiz.items[+v]; if (x.ok) return; x.ok = true; S.quiz.ok++; S.quiz.stars++; S.quiz.score = S.quiz.kind === 'paper' ? S.quiz.score + x.pts : Math.round(S.quiz.ok / S.quiz.items.length * 100); me().stars++; const q = rq(x), key = q.subj + ':' + q.skill, w = me().wb[key]; if (w) { w.miss--; if (w.miss <= 0 && !w.done) delete me().wb[key]; } save(); break; }
+    case 'notesk': S.note = v; break;
+    case 'closenote': S.note = null; try { speechSynthesis.cancel(); } catch (err) {} break;
+    case 'npar': { const [k, i] = v.split('|'), [sj, sk] = k.split(':'); speakSegs(segsOf(noteOf(sj, sk).paras[+i])); return; }
+    case 'nmark': speakSegs([{ t: v, fun: true }]); return;
+    case 'nfun': { const [k, i] = v.split('|'), [sj, sk] = k.split(':'); speakSegs([{ t: noteOf(sj, sk).fun[+i], fun: true }]); return; }
+    case 'nall': { const [sj, sk] = v.split(':'), n = noteOf(sj, sk); speakSegs(n.paras.flatMap(segsOf).concat((n.fun || []).map(t => ({ t, fun: true })))); return; }
+    case 'nstop': try { speechSynthesis.cancel(); } catch (err) {} return;
     case 'padtoggle': S.padOn = !S.padOn; break;
     case 'pen': PAD.color = v; PAD.erase = false; document.querySelectorAll('[data-a=pen],[data-a=eraser]').forEach(b => b.setAttribute('aria-pressed', b === t)); return;
     case 'eraser': PAD.erase = true; document.querySelectorAll('[data-a=pen],[data-a=eraser]').forEach(b => b.setAttribute('aria-pressed', b === t)); return;
