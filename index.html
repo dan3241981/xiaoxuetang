@@ -5756,18 +5756,18 @@ function noteHtml(subj, skill) {
     <div class="navrow"><button class="btn pri" data-a="nall" data-v="${key}">整段唸給我聽</button><button class="btn" data-a="nstop">停止朗讀</button></div></div>`;
 }
 
-/* ================= 存檔（只存在這台裝置的瀏覽器） ================= */
+/* ================= 存檔（這台裝置的瀏覽器；公開網站另外會同步到雲端） ================= */
 const KEY = 'xiaoxuetang.v1';
-let DB = null;
+let DB = null, S;
 try { DB = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
 DB = DB || {}; DB.kids = DB.kids || {};
 for (const k in KIDS) DB.kids[k] = Object.assign({ stars: 0, wb: {} }, DB.kids[k]);
 /* 題型代號改過名字（拿掉延伸題的 x-）時，舊的錯題本紀錄跟著改 */
 for (const k in KIDS) { const wb = DB.kids[k].wb; for (const key of Object.keys(wb)) { const [sj, sk] = key.split(':'), nk = String(sk).replace(/^x-/, ''); if (BANK[sj] && !BANK[sj].skills[sk] && BANK[sj].skills[nk]) { const nw = sj + ':' + nk; if (!wb[nw]) wb[nw] = Object.assign({}, wb[key], { skill: nk }); delete wb[key]; } } }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) {} };
+const save = () => { if (CLOUD) { keepCloud(); syncSoon(); return; } try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) {} };
 
 /* ================= 密碼（四位數字） =================
-   只存在這台裝置，用來避免小朋友點錯或打開別人的帳號，不是真正的資安保護。
+   PINS 只存在這台裝置（沒有網路時也能登入）；跨裝置共用的密碼在下面「雲端同步」。
    和學習紀錄分開存，所以「重設紀錄」不會清掉密碼。parent = 家長密碼，忘記密碼時用。 */
 const PINKEY = 'xiaoxuetang.pins';
 let PINS = null, PIN = null; // PIN：正在輸入密碼的視窗；不放進 S，輸入的數字才不會跟著畫面狀態存起來
@@ -5778,17 +5778,28 @@ const setPinOf = (who, p) => { PINS[who] = pinHash(who, p); try { localStorage.s
 const pinName = who => who === 'parent' ? '家長' : who;
 /* step：ask＝輸入現在的密碼、new＝設定新密碼、again＝再輸入一次、help＝還沒有家長密碼。
    then＝成功後要做的事；forgot＝忘記密碼、由家長重設後要做的事（沒寫就跟 then 一樣） */
-function askPin(who, then, forgot) { PIN = { who, step: 'ask', buf: '', msg: '', then, forgot: forgot || then }; }
-function newPin(who, then, first) { PIN = { who, step: 'new', buf: '', msg: '', then, first }; }
+/* len＝幾位數：雲端的家長密碼用六位數，比較難猜。check、commit＝要連到雲端的檢查和存檔，回傳 true 或錯誤訊息 */
+const pinLen = who => CLOUD && who === 'parent' ? 6 : 4;
+function askPin(who, then, forgot) { PIN = { who, step: 'ask', len: pinLen(who), buf: '', msg: '', then, forgot: forgot || then }; }
+function newPin(who, then, first) { PIN = { who, step: 'new', len: pinLen(who), buf: '', msg: '', then, first }; }
 function pinDigit(d) {
-  const P = PIN; if (!P || P.step === 'help' || P.buf.length > 3) return;
+  const P = PIN; if (!P || P.step === 'help' || P.step === 'wait' || P.busy || P.buf.length >= P.len) return;
   P.buf += d; P.msg = '';
-  if (P.buf.length < 4) return drawPin();
+  if (P.buf.length < P.len) return drawPin();
   drawPin(); P.wait = true;
   setTimeout(() => { if (PIN !== P) return; P.wait = false; pinDone(P); render(); }, 160); // 讓第四個圓點先亮起來
 }
+/* 等雲端回覆；等的時候按了取消就不理它 */
+async function pinCloud(P, fn, p) {
+  P.busy = true; let r; try { r = await fn(p); } catch (e) { r = OFFMSG; }
+  if (PIN !== P) return; P.busy = false;
+  if (r === true) { PIN = null; P.then(); } else { P.msg = r; if (P.step === 'again') { P.step = 'new'; P.p1 = null; } }
+  render();
+}
 function pinDone(P) {
   const p = P.buf; P.buf = '';
+  if (P.step === 'ask' && P.check) { pinCloud(P, P.check, p); return; }
+  if (P.step === 'again' && p === P.p1 && P.commit) { pinCloud(P, P.commit, p); return; }
   if (P.step === 'ask') {
     if (pinHash(P.who, p) !== PINS[P.who]) { P.msg = '密碼不對，再試一次。'; return; }
     PIN = null; P.then();
@@ -5806,13 +5817,15 @@ function vPin() {
   if (P.step === 'help') return `<div class="ov"><div class="panel pinp" role="dialog" aria-label="忘記密碼" tabindex="-1"><h2>忘記密碼了嗎？</h2>
     <p>請找爸爸或媽媽幫忙。</p><p>這台裝置還沒有設定「家長密碼」。請家長回到選小朋友的畫面，按最下面的「家長密碼」設定好，再回來按「忘記密碼」。</p>
     <div class="navrow" style="justify-content:center"><button class="btn pri" data-a="pinx">知道了</button></div></div></div>`;
+  if (P.step === 'wait') return `<div class="ov"><div class="panel pinp" role="dialog" aria-label="連線中" tabindex="-1"><h2>連線中，請等一下…</h2>
+    <div class="navrow" style="justify-content:center"><button class="btn" data-a="pinx">取消</button></div></div></div>`;
   const title = P.step === 'ask' ? (kid ? `${nm}，請輸入密碼` : '請家長輸入家長密碼') : P.step === 'new' ? (P.first ? `${nm}，設定你的密碼` : `設定 ${nm} 的新密碼`) : '再輸入一次，確認密碼';
-  const sub = P.step === 'ask' ? '' : P.step === 'new' ? (kid ? (P.first ? '第一次登入，' : '') + '選四個自己記得住的數字。' : '忘記小朋友的密碼時，要用這組密碼重設。請記好，不要讓小朋友知道。') : '輸入和剛才一樣的四個數字。';
+  const sub = P.busy ? '連線中，請等一下…' : P.step === 'ask' ? P.note || '' : P.note && P.step === 'new' ? P.note : P.step === 'new' ? (kid ? (P.first ? '第一次登入，' : '') + '選四個自己記得住的數字。' : CLOUD ? '請家長設定六個數字。小朋友第一次登入、忘記密碼時會用到。請記好，不要讓小朋友知道。' : '忘記小朋友的密碼時，要用這組密碼重設。請記好，不要讓小朋友知道。') : '輸入和剛才一樣的數字。';
   return `<div class="ov"><div class="panel pinp" role="dialog" aria-label="${title}" tabindex="-1">${kid ? `<div class="mascot">${mascotOf(P.who)}</div>` : ''}
     <h2>${title}</h2>${sub ? `<p>${sub}</p>` : ''}
-    <div class="pindots ${P.msg ? 'no' : ''}" role="img" aria-label="已輸入 0 個數字"><i></i><i></i><i></i><i></i></div>
+    <div class="pindots ${P.msg ? 'no' : ''}" role="img" aria-label="已輸入 0 個數字">${'<i></i>'.repeat(P.len)}</div>
     <p class="pinmsg" role="alert">${P.msg}</p>
-    <div class="pinkeys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-a="pin" data-v="${n}">${n}</button>`).join('')}<button class="t" data-a="pinx">取消</button><button data-a="pin" data-v="0">0</button><button class="t" data-a="pindel">刪除</button></div>
+    <div class="pinkeys" ${P.busy ? 'style="opacity:.45"' : ''}>${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-a="pin" data-v="${n}">${n}</button>`).join('')}<button class="t" data-a="pinx">取消</button><button data-a="pin" data-v="0">0</button><button class="t" data-a="pindel">刪除</button></div>
     ${P.step === 'ask' && kid ? '<button class="linkbtn" data-a="pinforgot">忘記密碼</button>' : ''}</div></div>`;
 }
 /* 進去以後的設定選單 */
@@ -5821,12 +5834,240 @@ function vSettings() {
     <div class="head"><h2>${esc(S.kid)} 的設定</h2><button class="btn" data-a="setclose">關閉</button></div>
     ${S.settings.msg ? `<p class="okmsg" role="status">${esc(S.settings.msg)}</p>` : ''}
     <div class="setlist"><button class="btn" data-a="pinchange">更改密碼</button><button class="btn" data-a="who">登出，換人複習</button><button class="btn" data-a="reset" data-v="${S.kid}">重設 ${esc(S.kid)} 的紀錄</button></div>
-    <p class="hint">密碼只存在這台裝置，換一台裝置要重新設定。重設紀錄不會改變密碼。</p>
+    <p class="hint">${CLOUD ? esc(syncText(S.kid)) : '密碼只存在這台裝置，換一台裝置要重新設定。'}重設紀錄不會改變密碼。</p>
   </div></div>`;
 }
 
+/* ================= 雲端同步（Firebase） =================
+   密碼和紀錄放在 Dan 的 Firebase 專案，換裝置用同一組密碼登入就能接著做。
+   - 設定值（apiKey、projectId）不是機密；真正的保護在 firestore.rules：密碼讀不到、猜錯有次數限制、沒登入讀不到紀錄。
+   - 裝置上仍然保留一份紀錄，沒有網路也能練習；連上後把「上次同步以後多做的部分」加進雲端，不會互相蓋掉。
+   - 只在公開網站（和本機測試）啟用；claude.ai 裡的版本連不出去，維持只存在裝置上。 */
+const FB = { apiKey: 'AIzaSyDzadLqdLsXSwupOGU94iTLB-P9FWon9b4', projectId: 'xiaoxuetang-614db' };
+const CLOUD = !!(FB.apiKey && /(^|\.)github\.io$|^localhost$/.test(location.hostname) && window.crypto && crypto.subtle);
+const CKEY = 'xiaoxuetang.cloud';
+let C = null; // { rt, uid, parent, kids: { Mika: { linked, base, pend, at } } }；base＝上次和雲端一致時的紀錄
+try { C = JSON.parse(localStorage.getItem(CKEY)); } catch (e) {}
+C = C || {}; C.kids = C.kids || {};
+const ck = k => C.kids[k] = C.kids[k] || {};
+const linked = k => CLOUD && !!ck(k).linked && !!PINS[k];
+const keepCloud = () => { try { localStorage.setItem(KEY, JSON.stringify(DB)); localStorage.setItem(CKEY, JSON.stringify(C)); } catch (e) {} };
+const clone = o => o == null ? null : JSON.parse(JSON.stringify(o));
+
+/* --- 連線 --- */
+const FDOC = `projects/${FB.projectId}/databases/(default)/documents`;
+async function http(url, opt, ms = 8000) {
+  if (navigator.onLine === false) return { s: 0 };
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
+  try { const r = await fetch(url, Object.assign({ signal: ac.signal, cache: 'no-store' }, opt)); let b = null; try { b = await r.json(); } catch (e) { if (r.ok) return { s: 0 }; } return { s: r.status, b }; }
+  catch (e) { return { s: 0 }; } finally { clearTimeout(t); }
+}
+let TOK = null, tokWait = null;
+function token() {
+  if (TOK && TOK.exp > Date.now()) return Promise.resolve(TOK.id);
+  return tokWait = tokWait || (async () => {
+    const set = (id, rt, uid, sec) => { C.rt = rt; C.uid = uid; TOK = { id, exp: Date.now() + (sec - 120) * 1000 }; keepCloud(); return id; };
+    if (C.rt) {
+      const r = await http(`https://securetoken.googleapis.com/v1/token?key=${FB.apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(C.rt) });
+      if (r.s === 200) return set(r.b.id_token, r.b.refresh_token, r.b.user_id, +r.b.expires_in);
+      if (!/TOKEN_EXPIRED|USER_NOT_FOUND|USER_DISABLED|INVALID_REFRESH_TOKEN|INVALID_GRANT/.test(JSON.stringify(r.b || ''))) return null; // 只是連不上，下次再試
+      C.rt = null; // 這台裝置的連線身分失效了：換新的，小朋友再輸入一次密碼就會接回來
+    }
+    const r = await http(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FB.apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"returnSecureToken":true}' });
+    return r.s === 200 ? set(r.b.idToken, r.b.refreshToken, r.b.localId, +r.b.expiresIn) : null;
+  })().finally(() => { tokWait = null; });
+}
+async function fs(path, body) {
+  for (let i = 0; ; i++) {
+    const t = await token(); if (!t) return { s: 0 };
+    const r = await http(`https://firestore.googleapis.com/v1/${FDOC}${path}`, { method: body ? 'POST' : 'GET', headers: Object.assign({ Authorization: 'Bearer ' + t }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
+    if (r.s === 401 && !i) { TOK = null; continue; }
+    return r;
+  }
+}
+const commit = writes => fs(':commit', { writes });
+const wr = (path, fields, stamp, more) => Object.assign({ update: { name: `${FDOC}/${path}`, fields: Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, typeof v === 'number' ? { integerValue: v } : { stringValue: v }])) }, updateTransforms: stamp ? [{ fieldPath: stamp, setToServerValue: 'REQUEST_TIME' }] : [] }, more);
+
+/* --- 密碼 --- */
+async function cloudHash(who, p) {
+  const te = new TextEncoder(), key = await crypto.subtle.importKey('raw', te.encode(p), 'PBKDF2', false, ['deriveBits']);
+  const b = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', iterations: 150000, salt: te.encode(`xiaoxuetang|${FB.projectId}|${who}`) }, key, 256);
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+/* free＝還沒設定、set＝設定過了、offline＝連不上 */
+async function secretState(who) { const r = await fs('/secrets/' + who); return r.s === 404 ? 'free' : r.s === 403 ? 'set' : 'offline'; }
+const wSession = (who, h) => wr(`sessions/${who}/u/${C.uid}`, { h }, 'at');
+const wZero = who => wr('tries/' + who, { h: '', uid: C.uid, n: 0 }, 'since');
+/* 登入：先記一次「猜密碼」，再換登入資格；資料庫規則會擋下超過次數的 */
+async function cloudLogin(who, p) {
+  const h = await cloudHash(who, p); if (!await token()) return 'offline';
+  let r = await commit([wr('tries/' + who, { h, uid: C.uid }, null, { updateMask: { fieldPaths: ['h', 'uid'] }, updateTransforms: [{ fieldPath: 'n', increment: { integerValue: 1 } }], currentDocument: { exists: true } })]);
+  if (r.s === 403 || r.s === 404 || r.s === 400) r = await commit([wr('tries/' + who, { h, uid: C.uid, n: 1 }, 'since')]);
+  if (r.s === 403) return 'locked';
+  if (r.s !== 200) return 'offline';
+  r = await commit([wSession(who, h), wZero(who)]);
+  return r.s === 200 ? 'in' : r.s === 403 ? 'wrong' : 'offline';
+}
+async function setSecret(who, p) {
+  const h = await cloudHash(who, p); if (!await token()) return 'offline';
+  const go = () => commit([wr('secrets/' + who, { h, by: C.uid }, 'at'), wSession(who, h), wZero(who)]);
+  let r = await go(); if (r.s === 0) r = await go();
+  return r.s === 200 ? 'ok' : r.s === 403 ? 'denied' : 'offline';
+}
+
+/* --- 合併兩台裝置的紀錄 --- */
+const canon = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(x => [x, v[x]])) : v);
+const normRec = m => Object.assign({ stars: 0, wb: {}, sheets: {}, lv: {}, snacks: 0, own: {}, wear: {}, ep: 0 }, m);
+const same = (a, b) => canon(a) === canon(b);
+function mergeRec(local, base, remote) {
+  const l = normRec(local), r = normRec(remote);
+  if (base) { if (r.ep > l.ep) return clone(r); if (l.ep > r.ep) return clone(l); } // ep＝重設過幾次：重設比較多次的那一份算數
+  const b = normRec(base && (base.ep || 0) === r.ep ? base : null);
+  const add = (x, y, z) => Math.max(0, (y || 0) + (x || 0) - (z || 0)); // 數量：雲端的＋這台多出來的
+  const keys = (...o) => [...new Set(o.flatMap(x => Object.keys(x || {})))];
+  const pick = (x, y, z) => same(x, z) ? y : x; // 這台沒改過就用雲端的
+  const out = {};
+  for (const f of keys(l, r)) out[f] = pick(l[f], r[f], b[f]);
+  out.ep = r.ep; out.stars = add(l.stars, r.stars, b.stars); out.snacks = add(l.snacks, r.snacks, b.snacks); out.seq = Math.max(l.seq || 0, r.seq || 0);
+  out.own = Object.assign({}, r.own, l.own);
+  for (const f of ['lv', 'seen']) { out[f] = {}; for (const k of keys(l[f], r[f])) out[f][k] = Math.max((l[f] || {})[k] || 0, (r[f] || {})[k] || 0); }
+  out.wear = {}; for (const k of keys(l.wear, r.wear)) if (pick(l.wear[k], r.wear[k], b.wear[k])) out.wear[k] = 1;
+  out.sheets = {};
+  for (const k of keys(l.sheets, r.sheets)) {
+    const x = l.sheets[k], y = r.sheets[k], z = b.sheets[k] || {};
+    out.sheets[k] = !x ? y : !y ? x : { best: Math.max(x.best || 0, y.best || 0), pass: !!(x.pass || y.pass), tries: add(x.tries, y.tries, z.tries), wrong: [...new Set((y.wrong || []).concat(x.wrong || []))] };
+  }
+  out.wb = {};
+  for (const k of keys(l.wb, r.wb)) {
+    const x = l.wb[k], y = r.wb[k], z = b.wb[k];
+    let w;
+    if (same(x, z)) w = y; else if (same(y, z) || !y) w = x; else if (!x) w = y;
+    else w = Object.assign({}, (x.t || x.at || 0) >= (y.t || y.at || 0) ? x : y, { miss: Math.max(1, add(x.miss, y.miss, (z || {}).miss)), at: Math.max(x.at || 0, y.at || 0) });
+    if (w) out.wb[k] = w;
+  }
+  return clone(out);
+}
+
+/* --- 同步 --- */
+const dirty = k => !same(normRec(DB.kids[k]), ck(k).base ? normRec(ck(k).base) : null);
+async function syncOnce(k) {
+  const c = ck(k);
+  for (let i = 0; i < 5; i++) {
+    const r = await fs('/data/' + k);
+    if (r.s === 403) return 'denied';
+    if (r.s !== 200 && r.s !== 404) return 'offline';
+    let rem = null;
+    if (r.s === 200) { try { rem = JSON.parse(r.b.fields.d.stringValue); } catch (e) {} if (!rem || !rem.rec) return 'offline'; }
+    // 上次其實有存進雲端、只是沒收到回覆：從那一次開始算，才不會重複加星星
+    const hit = rem && (c.pend || []).find(p => p.id === (rem.w || {})[C.uid]);
+    if (hit) { c.base = hit.rec; c.pend = []; }
+    const before = canon(normRec(DB.kids[k])), now = rem ? mergeRec(DB.kids[k], c.base, rem.rec) : normRec(DB.kids[k]);
+    DB.kids[k] = now; c.base = rem ? clone(rem.rec) : null;
+    const changed = canon(now) !== before, fin = () => { c.at = Date.now(); keepCloud(); if (changed || i) calmRender(); return 'ok'; };
+    if (rem && same(now, normRec(rem.rec))) return fin();
+    const id = Math.random().toString(36).slice(2) + Date.now().toString(36), snap = clone(now), w = Object.assign({}, (rem || {}).w);
+    delete w[C.uid]; w[C.uid] = id; for (const u of Object.keys(w).slice(0, -20)) delete w[u];
+    c.pend = (c.pend || []).slice(-3).concat({ id, rec: snap }); keepCloud();
+    const x = await commit([wr('data/' + k, { d: JSON.stringify({ rec: snap, w }) }, 'at', { currentDocument: rem ? { updateTime: r.b.updateTime } : { exists: false } })]);
+    if (x.s === 200) { c.base = snap; c.pend = []; return fin(); }
+    if (x.s === 403) return 'denied';
+    if (x.s !== 400 && x.s !== 409 && x.s !== 404) return 'offline';
+    await new Promise(z => setTimeout(z, 150 * (i + 1) * Math.random())); // 另一台剛好也在存：重新讀一次再合併
+  }
+  return 'offline';
+}
+const running = {};
+function syncKid(k) { // 同一位小朋友一次只跑一個
+  const p = (running[k] || Promise.resolve()).then(() => syncOnce(k)).then(r => {
+    const c = ck(k); c.err = r === 'ok' ? '' : r; if (r === 'denied') { c.linked = false; keepCloud(); calmRender(); }
+    return r;
+  }).catch(() => 'offline');
+  running[k] = p; return p;
+}
+const capped = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r('offline'), ms))]);
+let syncTimer = null;
+const flush = () => { clearTimeout(syncTimer); for (const k in KIDS) if (linked(k) && dirty(k)) syncKid(k); };
+function syncSoon(ms = 2000) { clearTimeout(syncTimer); syncTimer = setTimeout(flush, ms); }
+/* 只在不會打斷作答的畫面更新 */
+function calmRender() { if (S && !PIN && !S.anim && !S.reset && !S.tlist && ['home', 'wb', 'closet'].includes(S.view)) { const y = window.scrollY; render(); window.scrollTo(0, y); } }
+if (CLOUD) {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flush();
+    else for (const k in KIDS) if (linked(k) && (dirty(k) || k === S.kid)) syncKid(k);
+  });
+  window.addEventListener('online', () => syncSoon(500));
+  setInterval(flush, 60000);
+}
+
+/* --- 登入流程 --- */
+const OFFMSG = '現在連不上網路，請稍後再試。';
+const LOCKMSG = '密碼錯太多次，先鎖住了。請明天再試，或請家長按「忘記密碼」重設。';
+function waitPin(who) { return PIN = { who, step: 'wait', buf: '', msg: '' }; }
+function linkUp(k, p) { ck(k).linked = true; setPinOf(k, p); keepCloud(); }
+/* 用雲端的密碼檢查；成功就把這台裝置接上 */
+async function cloudCheck(who, p, bad) {
+  const r = await cloudLogin(who, p);
+  if (r === 'in') { if (who === 'parent') { C.parent = true; keepCloud(); } else { linkUp(who, p); await capped(syncKid(who), 8000); } return true; }
+  return r === 'wrong' ? bad || '密碼不對，再試一次。' : r === 'locked' ? (who === 'parent' ? '密碼錯太多次，先鎖住了，請明天再試。' : LOCKMSG) : OFFMSG;
+}
+function askCloud(who, then, note) { askPin(who, then); PIN.note = note; PIN.check = p => cloudCheck(who, p); }
+/* 已經接上的裝置：先看這台記得的密碼，再順便拿最新進度；密碼在別台改過就用新的重新登入 */
+async function linkedCheck(k, p) {
+  const ok = pinHash(k, p) === PINS[k], r = await capped(syncKid(k), ok ? 4000 : 6000);
+  if (r === 'denied' || !linked(k)) return cloudCheck(k, p, '密碼不對。如果在別台裝置改過密碼，請輸入新的密碼。');
+  return ok || '密碼不對，再試一次。';
+}
+function newCloud(who, then, first) {
+  newPin(who, then, first);
+  PIN.commit = async p => {
+    const r = await setSecret(who, p);
+    if (r === 'ok') { if (who === 'parent') { C.parent = true; keepCloud(); } else { linkUp(who, p); await capped(syncKid(who), 8000); } return true; }
+    if (r === 'denied') { if (who !== 'parent') C.parent = false; keepCloud(); return '這台裝置的登入過期了，密碼沒有存起來。請按「取消」再試一次。'; }
+    return '現在連不上網路，密碼沒有存起來，請稍後再試。';
+  };
+}
+/* 先確認家長：第一台裝置是「設定」家長密碼，之後是「輸入」家長密碼 */
+async function needParent(next, fresh) {
+  if (C.parent && !fresh) return next();
+  const W = waitPin('parent'); render(); const st = await secretState('parent'); if (PIN !== W) return;
+  if (st === 'free') newCloud('parent', next, true); else if (st === 'set') askCloud('parent', next); else { PIN = null; S.whoMsg = OFFMSG; if (S.settings) S.settings = { msg: OFFMSG }; }
+  render();
+}
+async function parentPin(ok) {
+  const W = waitPin('parent'); render(); const st = await secretState('parent'); if (PIN !== W) return;
+  if (st === 'free') newCloud('parent', ok, true); else if (st === 'set') askCloud('parent', () => newCloud('parent', ok)); else { PIN = null; S.whoMsg = OFFMSG; }
+  render();
+}
+async function cloudEnter(k, go) {
+  if (linked(k)) { askPin(k, go); PIN.check = p => linkedCheck(k, p); return; }
+  const W = waitPin(k); render();
+  const st = await secretState(k); if (PIN !== W) return;
+  if (st === 'set') askCloud(k, go, '輸入你在第一台裝置設定的密碼，進度就會接過來。');
+  else if (st === 'free') {
+    await needParent(() => {
+      if (!PINS[k]) return newCloud(k, go, true);
+      askPin(k, go); PIN.check = async p => { // 這台裝置本來就有密碼：沿用同一組，把密碼和紀錄放上雲端
+        if (pinHash(k, p) !== PINS[k]) return '密碼不對，再試一次。';
+        const r = await setSecret(k, p); if (r === 'denied') { C.parent = false; keepCloud(); }
+        if (r !== 'ok') return r === 'denied' ? '這台裝置的登入過期了，請按「取消」再試一次。' : OFFMSG;
+        linkUp(k, p); await capped(syncKid(k), 8000); return true;
+      };
+    });
+  } else { // 沒有網路：先在這台裝置練習
+    if (PINS[k]) askPin(k, go); else newPin(k, go, true);
+    PIN.note = '現在連不上網路，紀錄先存在這台裝置。下次有網路時登入，就會自動同步。';
+  }
+  render();
+}
+/* 給畫面用的同步狀態；沒有問題時首頁不顯示 */
+function syncText(k) {
+  const c = ck(k);
+  if (!linked(k)) return '這台裝置還沒接上雲端，紀錄先存在這裡。有網路時請登出再登入一次，就會同步。';
+  if (dirty(k) || c.err === 'offline') return '有新的紀錄還沒上傳，連上網路後會自動同步。';
+  return '密碼和紀錄已經同步，換別台裝置用同一組密碼登入就能接著做。';
+}
+
 /* ================= 狀態 ================= */
-let S;
 const book = () => `${S.ver}-${S.grade}a`;
 const bookName = b => { const [v, g] = b.split('-'); return `${VER[v] || v}${GN[+g[0]]}上`; };
 const me = () => DB.kids[S.kid];
@@ -5986,7 +6227,7 @@ function grade() {
 function addWrong(q, it) {
   const key = q.subj + ':' + q.skill, w = me().wb[key] || { subj: q.subj, skill: q.skill, miss: 0, streak: 0, done: false };
   w.book = S.quiz.kind === 'ext' ? unitOf(q).book || S.quiz.book : S.quiz.book;
-  w.miss++; w.streak = 0; w.done = false; w.last = it.k || null; w.at = Date.now();
+  w.miss++; w.streak = 0; w.done = false; w.last = it.k || null; w.at = w.t = Date.now();
   me().wb[key] = w; save();
 }
 function newPrac(key, from) {
@@ -6016,7 +6257,7 @@ function submitPrac() {
   let gained = 0, mastered = false;
   if (ok) { w.streak++; gained = 1; if (w.streak >= 2 && !w.done) { w.done = true; mastered = true; gained += 3; } }
   else { w.streak = 0; w.done = false; w.miss++; }
-  me().wb[key] = w; me().stars += gained; save();
+  w.t = Date.now(); me().wb[key] = w; me().stars += gained; save();
   P.res = { ok, gained, mastered };
   render();
   if (ok) burst(mastered ? 10 : 5);
@@ -6213,13 +6454,13 @@ function vFeed() {
     <div class="navrow" style="justify-content:center"><button class="btn pri" data-a="feedclose">太棒了！</button></div>
   </div></div>`;
 }
-/* 重設紀錄：只清這台裝置上這一位小朋友的資料，按下去要再確認一次 */
+/* 重設紀錄：只清這一位小朋友的資料（有接雲端時，所有裝置一起清），按下去要再確認一次 */
 function vReset() {
   const k = S.reset, m = prog(k), others = Object.keys(KIDS).filter(x => x !== k).join('、');
   return `<div class="ov" data-a="resetno"><div class="panel" role="dialog" aria-label="重設紀錄" style="width:min(560px,100%)">
     <div class="head"><h2>要清掉 ${esc(k)} 的紀錄嗎？</h2></div>
     <p>會清掉：${STAR}星星 ${m.stars} 顆、零食 ${m.snacks} 個、錯題本 ${Object.keys(m.wb).length} 種題型、徽章、等級、複習卷成績、服裝配件。</p>
-    <p><b>清掉以後沒辦法復原。</b>${esc(others)} 的紀錄不會受影響，別台裝置上的紀錄也不會變。登入密碼不會清掉。</p>
+    <p><b>清掉以後沒辦法復原。</b>${esc(others)} 的紀錄不會受影響，${CLOUD ? '每台裝置上的 ' + esc(k) + ' 紀錄都會一起清掉。' : '別台裝置上的紀錄也不會變。'}登入密碼不會清掉。</p>
     <div class="navrow"><button class="btn pri" data-a="resetno">不要，保留紀錄</button><span class="sp"></span><button class="btn warn" data-a="resetyes" data-v="${esc(k)}">確定清掉 ${esc(k)} 的紀錄</button></div>
   </div></div>`;
 }
@@ -6256,7 +6497,7 @@ function vWho() {
   return `<section class="hero"><div class="wrap" style="display:block">
     <h1>今天誰要複習？</h1><p>點自己的小老師開始。</p>
     <div class="kids">${Object.keys(KIDS).map(k => `<div class="kidcol"><button class="kidcard" data-a="kid" data-v="${k}">${mascotOf(k)}<b>${k}</b><span>${KIDS[k].teacher}・${GN[KIDS[k].now]}年級</span></button><button class="resetbtn" data-a="reset" data-v="${k}">重設 ${k} 的紀錄</button></div>`).join('')}</div>
-    <p style="text-align:center;margin-top:22px">${S.whoMsg ? `<b role="status">${esc(S.whoMsg)}</b><br>` : ''}<button class="resetbtn" data-a="parentpin">${PINS.parent ? '更改家長密碼' : '家長密碼：還沒設定，請家長按這裡'}</button></p>
+    <p style="text-align:center;margin-top:22px">${S.whoMsg ? `<b role="status">${esc(S.whoMsg)}</b><br>` : ''}<button class="resetbtn" data-a="parentpin">${CLOUD ? '家長密碼' : PINS.parent ? '更改家長密碼' : '家長密碼：還沒設定，請家長按這裡'}</button></p>
   </div></section>`;
 }
 function extCard() {
@@ -6323,7 +6564,7 @@ function vHome() {
 ` : `
     <div class="card empty"><div class="mascot sm">${mascotOf(S.kid)}</div><div class="bubble">${GN[S.grade]}年級${SUBJ[S.subj]}（${VER[S.ver]}版）的題庫還在準備中。${SUBJ[S.subj] === '數學' ? '數學題庫製作中，很快就會加進來。' : '目前先做好每位小朋友現在年級的上學期。'}</div></div>`}
     ${extCard()}
-    <p class="note">題目是依各版本上學期單元自編的練習題，不是學校真正的考卷。進度、星星和密碼只存在這台裝置的瀏覽器裡。</p>
+    <p class="note">題目是依各版本上學期單元自編的練習題，不是學校真正的考卷。${CLOUD ? '進度、星星和密碼會同步到雲端，每台裝置都能接著做。' : '進度、星星和密碼只存在這台裝置的瀏覽器裡。'}</p>
     <p style="text-align:center"><button class="resetbtn" data-a="reset" data-v="${S.kid}">重設 ${esc(S.kid)} 的紀錄</button></p>
   </div></main>`;
 }
@@ -6597,13 +6838,13 @@ document.addEventListener('click', e => {
   if (a === 'ovclose' && e.target !== t) return;
   const it = curItem();
   switch (a) {
-    case 'kid': { const go = () => { S.whoMsg = ''; setKid(v); window.scrollTo(0, 0); }; if (PINS[v]) askPin(v, go); else newPin(v, go, true); break; }
+    case 'kid': { const go = () => { S.whoMsg = ''; setKid(v); window.scrollTo(0, 0); }; if (CLOUD) cloudEnter(v, go); else if (PINS[v]) askPin(v, go); else newPin(v, go, true); break; }
     case 'pin': pinDigit(v); return;
     case 'pindel': if (!PIN.wait) { PIN.buf = PIN.buf.slice(0, -1); drawPin(); } return;
     case 'pinx': PIN = null; break;
-    case 'pinforgot': { const { who, forgot } = PIN; if (PINS.parent) askPin('parent', () => newPin(who, forgot)); else PIN.step = 'help'; break; }
-    case 'pinchange': { const done = () => { S.settings = { msg: '密碼改好了，下次登入請用新密碼。' }; }; askPin(S.kid, () => newPin(S.kid, done), done); break; }
-    case 'parentpin': { const set = () => newPin('parent', () => { S.whoMsg = '家長密碼設定好了。'; }); if (PINS.parent) askPin('parent', set); else set(); break; }
+    case 'pinforgot': { const { who, forgot } = PIN; if (PIN.busy) return; if (CLOUD) needParent(() => newCloud(who, forgot), true); else if (PINS.parent) askPin('parent', () => newPin(who, forgot)); else PIN.step = 'help'; break; }
+    case 'pinchange': { const done = () => { S.settings = { msg: '密碼改好了，下次登入請用新密碼。' }; }, k = S.kid; if (CLOUD) { if (!linked(k)) S.settings = { msg: '要先接上雲端才能改密碼。有網路時請登出再登入一次。' }; else { askPin(k, () => newCloud(k, done), done); PIN.check = p => linkedCheck(k, p); } break; } askPin(S.kid, () => newPin(S.kid, done), done); break; }
+    case 'parentpin': { if (CLOUD) { S.whoMsg = ''; const ok = () => { S.whoMsg = '家長密碼設定好了。'; }; parentPin(ok); break; } const set = () => newPin('parent', () => { S.whoMsg = '家長密碼設定好了。'; }); if (PINS.parent) askPin('parent', set); else set(); break; }
     case 'settings': S.settings = {}; break;
     case 'setclose': if (e.target !== t && t.classList.contains('ov')) return; S.settings = null; break;
     case 'who': S.settings = null; S.whoMsg = ''; S.kid = null; S.tlist = null; S.view = 'home'; break;
@@ -6624,9 +6865,9 @@ document.addEventListener('click', e => {
     case 'tlist': S.tlist = v; break;
     case 'tclose': if (e.target !== t && t.classList.contains('ov')) return; S.tlist = null; break;
     case 'demo': { const x = S.quiz.items[+v]; x.hint = true; openAnim(demoOf(x)); return; }
-    case 'reset': S.settings = null; if (!S.kid && PINS[v]) askPin(v, () => { S.reset = v; }); else S.reset = v; break; // 還沒登入時，要先輸入那位小朋友的密碼
+    case 'reset': S.settings = null; if (!S.kid && CLOUD) cloudEnter(v, () => { S.reset = v; }); else if (!S.kid && PINS[v]) askPin(v, () => { S.reset = v; }); else S.reset = v; break; // 還沒登入時，要先輸入那位小朋友的密碼
     case 'resetno': if (e.target !== t && t.classList.contains('ov')) return; S.reset = null; break;
-    case 'resetyes': DB.kids[v] = { stars: 0, wb: {} }; save(); S.reset = null; S.quiz = null; S.prac = null; S.feed = null; break;
+    case 'resetyes': DB.kids[v] = { stars: 0, wb: {}, ep: (DB.kids[v].ep || 0) + 1 }; save(); S.reset = null; S.quiz = null; S.prac = null; S.feed = null; break;
     case 'exam': startExam(v); window.scrollTo(0, 0); break;
     case 'ppick': { const [i, oi] = v.split(':').map(Number); S.quiz.items[i].a = oi; S.quiz.confirm = false; break; }
     case 'padov': S.padOv = !S.padOv; break;
