@@ -1,0 +1,66 @@
+rules_version = '2';
+
+// 小學堂複習：密碼與進度的保護規則
+// secrets  密碼（處理過）：任何人都讀不到
+// tries    猜密碼的紀錄：24 小時內，小朋友最多 20 次、家長最多 10 次
+// sessions 已經用正確密碼登入的裝置；密碼一改，舊的登入全部失效
+// data     小朋友的練習紀錄：只有登入過的裝置能讀寫
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function p(c, w) { return /databases/$(db)/documents/$(c)/$(w); }
+    function ses(w) { return /databases/$(db)/documents/sessions/$(w)/u/$(request.auth.uid); }
+    function signed() { return request.auth != null; }
+    function who(w) { return w in ['parent', 'Mika', 'Matt', 'Mark']; }
+    function has(w) { return signed() && exists(ses(w)) && get(ses(w)).data.h == get(p('secrets', w)).data.h; }
+    function setter(w) { return getAfter(p('secrets', w)).data.by == request.auth.uid; }
+
+    match /secrets/{w} {
+      function ok() {
+        return signed() && who(w)
+          && request.resource.data.keys().hasOnly(['h', 'by', 'at'])
+          && request.resource.data.h is string && request.resource.data.h.size() == 64
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.at == request.time;
+      }
+      allow get: if signed() && who(w) && resource == null; // 只能知道「還沒設定」，設定後就讀不到
+      allow create: if ok() && (w == 'parent' || has('parent'));
+      allow update: if ok() && (has(w) || has('parent'));
+    }
+
+    match /tries/{w} {
+      function ok() {
+        return signed() && who(w)
+          && request.resource.data.keys().hasOnly(['h', 'uid', 'n', 'since'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.h is string && request.resource.data.h.size() <= 64;
+      }
+      function max() { return w == 'parent' ? 10 : 20; }
+      function fresh() { return request.resource.data.n == 1 && request.resource.data.since == request.time; }
+      function inWindow() { return request.time < resource.data.since + duration.value(24, 'h'); }
+      function more() {
+        return request.resource.data.n == resource.data.n + 1 && request.resource.data.n <= max()
+          && request.resource.data.since == resource.data.since;
+      }
+      function zero() { return request.resource.data.n == 0 && request.resource.data.since == request.time; }
+      function right() { return resource.data.uid == request.auth.uid && resource.data.h == get(p('secrets', w)).data.h; }
+      allow create: if ok() && (fresh() || (zero() && setter(w)));
+      allow update: if ok() && ((inWindow() && more()) || (!inWindow() && fresh()) || (zero() && (setter(w) || right())));
+    }
+
+    match /sessions/{w}/u/{uid} {
+      allow create, update: if signed() && who(w) && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['h', 'at'])
+        && request.resource.data.at == request.time
+        && request.resource.data.h == getAfter(p('secrets', w)).data.h
+        && (setter(w) || (get(p('tries', w)).data.uid == uid && get(p('tries', w)).data.h == request.resource.data.h));
+    }
+
+    match /data/{w} {
+      allow get: if who(w) && w != 'parent' && has(w);
+      allow create, update: if who(w) && w != 'parent' && has(w)
+        && request.resource.data.keys().hasOnly(['d', 'at'])
+        && request.resource.data.d is string && request.resource.data.d.size() < 900000
+        && request.resource.data.at == request.time;
+    }
+  }
+}
