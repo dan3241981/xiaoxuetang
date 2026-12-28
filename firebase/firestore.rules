@@ -4,7 +4,7 @@ rules_version = '2';
 // secrets  密碼（處理過）：任何人都讀不到
 // tries    猜密碼的紀錄：24 小時內，小朋友最多 20 次、家長最多 10 次
 // sessions 已經用正確密碼登入的裝置；密碼一改，舊的登入全部失效
-// data     小朋友的練習紀錄：只有登入過的裝置能讀寫
+// data     小朋友的練習紀錄：只有登入過的裝置能讀寫；用家長密碼登入的裝置只能讀
 service cloud.firestore {
   match /databases/{db}/documents {
     function p(c, w) { return /databases/$(db)/documents/$(c)/$(w); }
@@ -56,7 +56,7 @@ service cloud.firestore {
     }
 
     match /data/{w} {
-      allow get: if who(w) && w != 'parent' && has(w);
+      allow get: if who(w) && w != 'parent' && (has(w) || has('parent')); // 家長登入後可以看，但不能改
       allow create, update: if who(w) && w != 'parent' && has(w)
         && request.resource.data.keys().hasOnly(['d', 'at'])
         && request.resource.data.d is string && request.resource.data.d.size() < 900000
