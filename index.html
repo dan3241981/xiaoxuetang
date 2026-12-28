@@ -257,6 +257,57 @@ mark:hover{background:#ffe066}
 .setlist{display:grid;gap:12px;margin-top:6px}
 .setlist .btn{justify-content:flex-start;min-height:60px;text-align:left}
 .okmsg{background:var(--ok2);border-radius:14px;padding:10px 14px;margin:0 0 12px;font-weight:700}
+/* 提示・小苗園・小鎮 */
+.tipbox{display:flex;gap:14px;align-items:flex-start;background:light-dark(#fff6d6,#2c2614);border:2px solid #f3c64a;border-radius:18px;padding:14px 16px;margin-top:16px}
+.tipbox b{font-size:22px}.tipbox p{margin:6px 0 10px;font-size:19px}
+.opt.tried{border-color:#c98a00;opacity:.6}
+.mark.fix{background:#a86a00}.item.fixd{border-color:#c98a00}
+.plots{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.plot{background:var(--bg);border:2px solid var(--line);border-radius:20px;padding:0 0 14px;overflow:hidden;display:flex;flex-direction:column}
+.plot .pic{background:linear-gradient(light-dark(#dff3fb,#1c2c38) 62%,light-dark(#bfe3a0,#2c4a2a) 62%);display:grid;place-items:end center;height:150px;padding-bottom:8px}
+.plot .pic svg{height:136px;width:auto}
+.plot .in{padding:12px 14px 0;display:flex;flex-direction:column;gap:6px;flex:1}
+.plot h3{font-size:21px}.plot p{margin:0;font-size:16px}
+.plot .navrow{margin-top:auto;padding-top:8px}
+.plot.ready{border-color:#e08a00;box-shadow:0 0 0 3px light-dark(#ffe7b8,#4a3510)}
+.plot .btn{min-height:46px;padding:0 14px;font-size:17px}
+.flowers{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin-top:12px}
+.flowers div{text-align:center;font-size:15px}.flowers svg{height:120px;width:auto;display:block;margin:0 auto 4px}
+.mati{width:30px;height:28px;flex:none;vertical-align:-7px}
+.matbar{display:flex;flex-wrap:wrap;gap:8px}
+.mt{display:inline-flex;align-items:center;gap:6px;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:3px 12px 3px 8px;font-size:16px;white-space:nowrap}
+.mt b{font-size:19px;font-variant-numeric:tabular-nums}
+.mt.ok{border-color:var(--ok)}.mt.no{border-color:var(--bad)}
+.townhead{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.townscroll{overflow-x:auto;border-radius:24px;border:3px solid var(--line)}
+.townmap{position:relative;min-width:760px}
+.townmap>svg{display:block;width:100%;height:auto}
+.lot{position:absolute;transform:translate(-50%,-84%);background:none;border:0;padding:0;border-radius:18px;display:flex;align-items:flex-end;justify-content:center}
+.lot span{position:relative;transform:translateY(62%);background:rgb(255 255 255/.94);color:#1d2430;border-radius:999px;padding:1px 10px;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 1px 4px rgb(0 0 0/.25)}
+.lot i{font-style:normal;color:#a86a00;margin-left:3px}
+.lot em{position:absolute;left:50%;top:12%;translate:-50% 0;white-space:nowrap;font-style:normal;background:#c2410c;color:#fff;border-radius:999px;padding:2px 10px;font-size:14px;animation:bob 2s ease-in-out infinite}
+.lot em.new{top:42%}
+.townpal{position:absolute;left:51%;top:60%;width:7.5%;pointer-events:none;animation:stroll 16s ease-in-out infinite}
+.townpal .mascot{width:100%;height:auto;aspect-ratio:1}
+@keyframes stroll{0%,100%{left:46%;top:60%}25%{left:27%;top:59%}50%{left:47%;top:60%}60%{left:46.5%;top:79%}72%{left:47%;top:60%}88%{left:72%;top:60%}}
+.tspin{animation:tspin 9s linear infinite}.tspin.slow{animation-duration:26s}
+@keyframes tspin{to{transform:rotate(360deg)}}
+.tfloat{animation:bob 2.4s ease-in-out infinite}
+.tnew>*{animation:tpop .7s ease-out;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes tpop{0%{transform:scale(.3)}60%{transform:scale(1.12)}100%{transform:none}}
+.matgo{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.matgo button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:92px;padding:10px;border-radius:18px;border:2px solid var(--line);background:var(--bg)}
+.matgo .mati{width:42px;height:39px}.matgo small{color:var(--mute);font-size:15px}
+.lotp{width:min(520px,100%);text-align:center;--gold:light-dark(#a86a00,#ffc83d)}
+.lotp .head{text-align:left}
+.lotpic{background:linear-gradient(#cfeafa 72%,#a5d582 72%);border-radius:18px}
+.lotpic svg{display:block;margin:0 auto;height:min(250px,34vh)}
+.towncard{display:grid;grid-template-columns:230px minmax(0,1fr) auto;gap:16px;align-items:center}
+.tprev{border:0;padding:0;background:none;border-radius:16px;overflow:hidden;line-height:0}
+.tprev svg{width:100%;height:auto}
+.towncard .matbar{margin:10px 0}
+@media(max-width:760px){.towncard{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.tspin,.tfloat,.townpal,.lot em,.tnew>*{animation:none}}
 /* 家長專區 */
 .parentbtn{background:#fff;color:#1d2430;border-color:#fff;margin-bottom:6px}
 .trialbar{background:#ffe066;color:#1d2430;border-bottom:2px solid #c98a00}
@@ -7846,6 +7897,111 @@ for (const s in BANKS) {
 
 </script>
 <script>
+/* 小鎮的圖（全部自己畫的 SVG，沒有用別人的圖）。
+   每棟建築以地面中間為 (0,0) 往上畫，寬大約 -75～75、高大約 160。l＝等級 1～3，T＝{ snow 有雪, night 晚上, k 小朋友的小鎮 }。 */
+(() => {
+  const R = (x, y, w, h, f, r = 3, m = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${m}/>`;
+  const P = (d, f, m = '') => `<path d="${d}" fill="${f}" ${m}/>`;
+  const C = (x, y, r, f, m = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${m}/>`;
+  const E = (x, y, a, b, f, m = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${m}/>`;
+  const L = (d, c, w = 3) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+  const NS = 'stroke="none"', INK = '#5b4030';
+  const glass = T => T.night ? '#ffe28a' : '#bfe6f5';
+  const win = (x, y, w, h, T, r = 3) => R(x, y, w, h, glass(T), r) + L(`M${x + w / 2} ${y}v${h}M${x} ${y + h / 2}h${w}`, INK, 1.8);
+  const rwin = (x, y, r, T) => C(x, y, r, glass(T)) + L(`M${x} ${y - r}v${2 * r}M${x - r} ${y}h${2 * r}`, INK, 1.8);
+  const door = (x, h, w, f) => P(`M${x - w / 2} 0v${-(h - w / 2)}a${w / 2} ${w / 2} 0 0 1 ${w} 0V0z`, f) + C(x + w / 4, -h / 2.4, 2, '#ffd76a', NS);
+  /* 斜屋頂：底邊從 x1 到 x2、在 y，高 h；有雪就加一層白色 */
+  const roof = (x1, x2, y, h, f, T) => { const m = (x1 + x2) / 2; return P(`M${x1} ${y}L${m} ${y - h}L${x2} ${y}z`, f) + (T.snow ? P(`M${x1 + (m - x1) * .45} ${y - h * .45}L${m} ${y - h}L${x2 - (x2 - m) * .45} ${y - h * .45}q${-(x2 - m) * .14} ${h * .16} ${-(x2 - m) * .28} 0q${-(x2 - m) * .13} ${h * .16} ${-(x2 - m) * .27} 0q${-(x2 - m) * .14} ${h * .16} ${-(x2 - m) * .28} 0q${-(x2 - m) * .13} ${h * .14} ${-(x2 - m) * .27} 0z`, '#fff') : ''); };
+  const flag = (x, y, f = '#ff6b57') => L(`M${x} ${y}v-26`, INK, 3) + P(`M${x} ${y - 26}l20 6l-20 7z`, f);
+  const star = (x, y, r, f = '#ffc83d') => P(Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; return (i ? 'L' : 'M') + (x + Math.cos(a) * q).toFixed(1) + ' ' + (y + Math.sin(a) * q).toFixed(1); }).join('') + 'z', f);
+  const FC = ['#ff8fb1', '#ffd24d', '#8fb8ff', '#c79bff', '#ff9d6b'];
+  const flower = (x, y, f, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" stroke="none"><path d="M0 0v-9" stroke="#4d8b3a" stroke-width="2.4"/>${[0, 72, 144, 216, 288].map(a => `<circle cx="${(Math.sin(a * Math.PI / 180) * 4.6).toFixed(1)}" cy="${(-13 - Math.cos(a * Math.PI / 180) * 4.6).toFixed(1)}" r="3.6" fill="${f}"/>`).join('')}<circle cx="0" cy="-13" r="2.8" fill="#fff3b0"/></g>`;
+  const bush = (x, s = 1) => `<g transform="translate(${x} 0) scale(${s})">${P('M-20 0q-6 -14 7 -16q3 -13 15 -8q13 -4 13 9q10 4 5 15z', '#6fb354')}</g>`;
+  const lamps = (x1, x2, y) => L(`M${x1} ${y}Q${(x1 + x2) / 2} ${y + 16} ${x2} ${y}`, INK, 1.6) + [.15, .38, .62, .85].map((t, i) => C(x1 + (x2 - x1) * t, y + 16 * 2 * t * (1 - t) + 3, 3.6, FC[i], NS)).join('');
+  const yard = l => l > 1 ? flower(-64, 0, FC[0]) + flower(62, 0, FC[1]) + (l > 2 ? flower(-52, 4, FC[3], .9) + flower(74, 3, FC[2], .9) : '') : '';
+
+  const HOME = {
+    Matt: (l, T) => P('M-24 0q8 -40 2 -70h44q-6 34 4 70z', '#9b6b43') + L('M-8 -58q-3 18 0 34M12 -52q3 14 1 26', '#7a4e2c', 2.4)
+      + P('M-66 -74q-14 -26 12 -38q4 -30 36 -28q20 -20 42 -2q30 0 34 28q22 16 6 40q-14 14 -34 8q-22 10 -44 2q-34 8 -52 -10z', '#5fa24c') + (T.snow ? '' : C(-40, -104, 4, '#ff6b57', NS) + C(44, -112, 4, '#ff6b57', NS) + C(6, -134, 4, '#ff6b57', NS))
+      + rwin(0, -98, 13, T) + door(0, 38, 24, '#6b4326')
+      + (l > 1 ? R(26, -62, 48, 7, '#b98350') + L('M34 -55v55M66 -55v55M34 -42h32M34 -28h32M34 -14h32', INK, 2.6) + R(32, -90, 38, 28, '#d9a066') + roof(26, 76, -90, 24, '#c25b3f', T) + win(43, -84, 16, 14, T) : '')
+      + (l > 2 ? R(-74, -52, 44, 7, '#b98350') + L('M-68 -45v45M-36 -45v45', INK, 2.6) + R(-70, -78, 36, 26, '#e0b070') + roof(-76, -28, -78, 22, '#4b7fc2', T) + win(-60, -72, 16, 14, T) + flag(4, -152) + lamps(-28, 26, -62) : ''),
+    Mika: (l, T) => { const up = l > 1 ? 40 : 0; return R(-50, -54, 100, 54, '#e6d9a2') + L('M-38 -54v54M-26 -54v54M26 -54v54M38 -54v54', '#9db35c', 5) + door(0, 38, 26, '#5d7f34') + win(-44, -40, 16, 16, T) + win(28, -40, 16, 16, T)
+      + (l > 1 ? R(-34, -94, 68, 32, '#f1e7bb') + win(-24, -88, 16, 16, T) + win(8, -88, 16, 16, T) : '')
+      + P('M-72 -48q16 -8 22 -26h100q6 18 22 26q-36 6 -72 4q-36 2 -72 -4z', '#4d9a62') + (T.snow ? P('M-50 -74h100q3 8 -8 8q-10 6 -20 0q-12 6 -24 0q-12 6 -24 0q-20 4 -24 -8z', '#fff') : '')
+      + (l > 1 ? P('M-52 -88q12 -8 18 -24h68q6 16 18 24q-26 5 -52 4q-26 1 -52 -4z', '#4d9a62') + P('M-8 -112h16l-8 -14z', '#ffc83d') : P('M-8 -74h16l-8 -12z', '#ffc83d'))
+      + (l > 2 ? [-62, 62].map(x => L(`M${x} -44v10`, INK, 2) + E(x, -26, 8, 10, '#e5484d') + L(`M${x} -16v8`, '#ffc83d', 2.4)).join('') + flag(0, -122, '#ffc83d') : ''); },
+    Mark: (l, T) => P('M-58 0q0 -62 58 -64q58 2 58 64z', '#e8f5fc') + L('M-54 -22h108M-42 -42h84M-20 -42v20M16 -42v20M0 -64v22M-36 -22v22M34 -22v22', '#8fbdd4', 2.4)
+      + P('M-24 0v-22q0 -20 24 -20q24 0 24 20v22z', '#d3ebf7') + P('M-15 0v-18q0 -14 15 -14q15 0 15 14v18z', '#31506b') + (T.night ? P('M-15 0v-18q0 -14 15 -14q15 0 15 14v18z', '#ffd76a', 'opacity=".55" ' + NS) : '')
+      + (l > 1 ? flag(0, -62) + R(28, -76, 14, 26, '#b86b4b') + P('M25 -76h20v-7q-10 -6 -20 0z', '#fff') + E(40, -94, 6, 4, '#fff', 'opacity=".8" ' + NS) + E(47, -104, 8, 5, '#fff', 'opacity=".6" ' + NS) : '')
+      + (l > 2 ? P('M36 0q0 -36 22 -36q22 0 22 36z', '#f4fbff') + L('M38 -14h40M46 -26h24', '#8fbdd4', 2.2) + rwin(58, -14, 7, T) + P('M-82 0q0 -36 22 -36q22 0 22 36z', '#f4fbff') + L('M-80 -14h40M-72 -26h24', '#8fbdd4', 2.2) + rwin(-60, -14, 7, T) + lamps(-46, 46, -56) : '')
+  };
+  const B = {
+    well: (l, T) => R(-30, -30, 60, 30, '#b8bec6', 6) + L('M-30 -15h60M-12 -30v15M12 -30v15M-20 -15v15M4 -15v15M22 -15v15', '#8a929c', 2) + E(0, -30, 30, 8, '#5b9fd0') + L('M-24 -32v-42M24 -32v-42', '#9b6b43', 6) + roof(-40, 40, -72, 30, '#c25b3f', T) + L('M0 -72v22', INK, 2) + P('M-8 -52h16l-3 14h-10z', '#d9a066')
+      + (l > 1 ? bush(-52, .8) + bush(52, .8) + C(-54, -14, 2.8, FC[0], NS) + C(50, -14, 2.8, FC[1], NS) : '') + (l > 2 ? star(0, -110, 12) + lamps(-24, 24, -66) : ''),
+    book: (l, T) => { const w = l > 1 ? 62 : 48; return R(-w, -62, 2 * w, 62, '#f3dfb5') + R(-w - 5, -70, 2 * w + 10, 10, '#c98b4a') + roof(-w - 4, w + 4, -70, l > 2 ? 40 : 32, '#8a5bb5', T)
+      + P('M-13 -82q7 -5 13 0q6 -5 13 0v13q-7 -5 -13 0q-6 -5 -13 0z', '#fff') + L('M0 -82v13', INK, 1.8) + door(0, 40, 26, '#8a5a34') + (l > 1 ? [-52, -34, 20, 38] : [-40, 24]).map(x => win(x, -46, 14, 26, T)).join('') + (l > 2 ? R(-74, -30, 22, 30, '#d9a066') + L('M-74 -20h22M-74 -10h22', INK, 1.8) + R(-71, -29, 4, 9, '#e5484d', 0, NS) + R(-65, -29, 4, 9, '#2f6fdf', 0, NS) + R(-59, -19, 4, 9, '#1f9d55', 0, NS) + R(-70, -19, 4, 9, '#ffb400', 0, NS) + flag(0, -108, '#8a5bb5') : ''); },
+    shop: (l, T) => R(-46, -54, 92, 54, '#ffe9cc') + roof(-54, 54, -54, 34, '#d9774a', T) + P('M-46 -40h92v10q-8 9 -15.3 0q-7.6 9 -15.3 0q-7.6 9 -15.3 0q-7.6 9 -15.3 0q-7.6 9 -15.3 0q-8 9 -15.5 0z', '#ff8f7a') + win(-38, -26, 34, 18, T) + door(24, 30, 22, '#a8693a') + E(-26, -12, 6, 4, '#d99a4e') + E(-14, -12, 6, 4, '#d99a4e')
+      + (l > 1 ? L('M46 -48h16', INK, 3) + C(60, -36, 11, '#fff3d6') + P('M52 -35q8 -11 16 0q-8 6 -16 0z', '#d99a4e') + R(-30, -86, 14, 22, '#b86b4b') : '') + (l > 2 ? R(-74, -20, 24, 4, '#d9a066') + L('M-70 -16v16M-54 -16v16', INK, 2.4) + E(-62, -24, 8, 5, '#ffc83d') + P('M-78 -46q16 -16 32 0z', '#5bb0d0') + L('M-62 -46v26', INK, 2.4) + star(0, -94, 9) : ''),
+    clock: (l, T) => { const h = 76 + l * 14; return R(-24, -h, 48, h, '#d8cbb8') + L(`M-24 -26h48M-24 -${h - 44}h48`, '#a8977e', 2.4) + door(0, 26, 20, '#6b4326') + C(0, -h + 24, 17, '#fff') + L(`M0 ${-h + 24}v-11M0 ${-h + 24}h8`, INK, 3) + C(0, -h + 24, 2.4, '#e5484d', NS) + roof(-32, 32, -h, 36, '#3f78b5', T) + (l > 1 ? R(-60, -42, 36, 42, '#e8ddcc') + roof(-66, -20, -42, 22, '#3f78b5', T) + win(-50, -32, 14, 16, T) : '') + (l > 2 ? R(24, -42, 36, 42, '#e8ddcc') + roof(20, 66, -42, 22, '#3f78b5', T) + win(35, -32, 14, 16, T) + star(0, -h - 42, 10) : ''); },
+    green: (l, T) => { const w = l > 1 ? 60 : 44; return P(`M${-w} 0v-34q0 -34 ${w} -38q${w} 4 ${w} 38v34z`, T.night ? '#ffeeb0' : '#d5f2ea') + [-.62, 0, .62].map(t => bush(w * t, .72)).join('') + C(-w * .6, -17, 3, FC[0], NS) + C(w * .05, -18, 3, FC[1], NS) + C(w * .66, -16, 3, FC[4], NS) + L(`M${-w} -34h${2 * w}M0 -72v72M${-w / 2} -64v64M${w / 2} -64v64`, '#3b8f78', 3) + L(`M${-w} 0v-34q0 -34 ${w} -38q${w} 4 ${w} 38v34`, '#2f7a66', 4) + (T.snow ? P(`M${-w * .5} -64q${w * .5} -14 ${w} 0q${-w * .5} 0 ${-w} 0z`, '#fff') : '')
+      + (l > 1 ? `<g transform="translate(-72 0)">${L('M0 0v-32', '#4d8b3a', 3.4)}${C(0, -38, 10, '#ffc83d')}${C(0, -38, 4.6, '#7a4e2c', NS)}</g>` : '') + (l > 2 ? `<g transform="translate(73 0)">${L('M0 0v-40', '#4d8b3a', 3.4)}${C(0, -46, 11, '#ffc83d')}${C(0, -46, 5, '#7a4e2c', NS)}</g>` + flag(0, -72, '#1f9d55') : ''); },
+    muse: (l, T) => { const w = l > 1 ? 64 : 52; return R(-w, -8, 2 * w, 8, '#cfc6b8') + R(-w + 6, -60, 2 * w - 12, 52, '#efe6d6') + (l > 1 ? [-46, -26, 18, 38] : [-38, -22, 14, 30]).map(x => R(x, -58, 8, 50, '#fff', 2)).join('') + R(-w, -68, 2 * w, 9, '#d9cdb8') + roof(-w, w, -68, 28, '#b5533c', T) + door(0, 36, 20, '#7a4e2c') + C(0, -78, 7, '#ffc83d') + (l > 1 ? P('M-82 0v-12h16v12z', '#a8977e') + P('M-80 -12q0 -20 6 -22q6 2 6 22z', '#8fb0a0') : '') + (l > 2 ? P('M66 0v-12h16v12z', '#a8977e') + P('M68 -12q0 -20 6 -22q6 2 6 22z', '#8fb0a0') + flag(0, -94) + R(-w + 8, -52, 12, 32, '#e5484d') + R(w - 20, -52, 12, 32, '#2f6fdf') : ''); },
+    mill: (l, T) => P('M-28 0l8 -78h40l8 78z', '#f6ead2') + L('M-26 -22h52M-23 -50h46', '#d3bd95', 2) + P('M-24 -78q24 -36 48 0z', '#c25b3f') + (T.snow ? P('M-15 -88q15 -16 30 0q-15 5 -30 0z', '#fff') : '') + door(0, 30, 20, '#7a4e2c') + win(-8, -56, 16, 14, T) + `<g transform="translate(0 -80)"><g class="tspin">${[0, 90, 180, 270].map(a => `<g transform="rotate(${a})">${L('M0 0v-46', INK, 3)}${R(1, -46, 14, 32, l > 2 ? FC[a / 90] : '#fff', 1)}</g>`).join('')}</g>${C(0, 0, 5, '#7a4e2c')}</g>`
+      + (l > 1 ? [-62, -48, 46, 60].map(x => L(`M${x} 0v-18`, '#caa03a', 2.6) + E(x, -22, 3.6, 7, '#ffcf4d')).join('') : '') + (l > 2 ? R(36, -14, 24, 14, '#d9a066') + E(48, -14, 11, 6, '#fff3d6') : ''),
+    post: (l, T) => R(-42, -52, 84, 52, '#d6efe0') + roof(-50, 50, -52, 32, '#2e8f57', T) + door(-16, 34, 22, '#1f6e42') + win(8, -38, 24, 20, T) + R(-12, -74, 24, 15, '#fff', 2) + L('M-12 -74l12 9l12 -9', INK, 2) + R(50, -30, 18, 30, '#2e8f57', 5) + R(53, -22, 12, 3, '#1d2430', 1, NS)
+      + (l > 1 ? R(-74, -30, 26, 20, '#ff7a45') + P('M-74 -30h26l-13 11z', '#ffb08a') + C(-68, -6, 6, '#444') + C(-54, -6, 6, '#444') : '') + (l > 2 ? flag(0, -84, '#2e8f57') + `<g class="tfloat">${R(18, -118, 20, 13, '#fff', 2)}${L('M18 -118l10 7l10 -7', INK, 1.8)}${P('M18 -114q-12 -10 -14 0q4 8 14 6zM38 -114q12 -10 14 0q-4 8 -14 6z', '#cfe6ff')}</g>` : ''),
+    play: (l, T) => { const r = 38 + l * 5, y = -r - 18; return L(`M0 ${y}L-28 0M0 ${y}L28 0`, '#8a5bb5', 6) + `<g transform="translate(0 ${y})"><g class="tspin slow">${C(0, 0, r, 'none', 'stroke="#ff7a9c" stroke-width="5"')}${[0, 45, 90, 135].map(a => `<path d="M${-r} 0h${2 * r}" transform="rotate(${a})" stroke="#ffb7c9" stroke-width="3"/>`).join('')}${[0, 45, 90, 135, 180, 225, 270, 315].map((a, i) => C((Math.cos(a * Math.PI / 180) * r).toFixed(1), (Math.sin(a * Math.PI / 180) * r).toFixed(1), l > 1 ? 9 : 8, T.night ? '#ffe28a' : FC[i % 5])).join('')}</g>${C(0, 0, 7, '#ffc83d')}</g>` + R(-34, -5, 68, 5, '#c9b7e6') + (l > 1 ? `<g transform="translate(-62 0)">${R(-13, -24, 26, 24, '#fff')}${R(-13, -24, 6, 24, '#ff8f7a', 0, NS)}${R(-1, -24, 6, 24, '#ff8f7a', 0, NS)}${roof(-17, 17, -24, 16, '#ff7a45', {})}</g>` : '') + (l > 2 ? [[60, -58, 0], [70, -70, 1], [52, -74, 2]].map(([x, yy, i]) => L(`M${x} ${yy}L62 0`, INK, 1.4) + E(x, yy, 8, 10, FC[i])).join('') : ''); },
+    fount: (l, T) => E(0, -6, 54, 14, '#b8bec6') + E(0, -10, 46, 10, '#6fbbe4') + R(-6, -46, 12, 36, '#cdd3da') + E(0, -46, 26, 7, '#b8bec6') + E(0, -48, 21, 5, '#8ccdf0') + (l > 1 ? R(-4, -72, 8, 24, '#cdd3da') + E(0, -72, 14, 5, '#b8bec6') : '') + L(l > 1 ? 'M0 -76q-22 -20 -30 24M0 -76q22 -20 30 24M0 -76v-14' : 'M0 -50q-24 -20 -34 34M0 -50q24 -20 34 34M0 -50v-14', '#8ccdf0', 4) + (l > 2 ? star(0, -98, 12) + [-60, -46, 46, 60].map((x, i) => flower(x, 6, FC[i], 1.2)).join('') : ''),
+    star: (l, T) => { const h = 38 + l * 10; return R(-34, -h, 68, h, '#cdd6ea') + win(-26, -h + 12, 14, 16, T) + win(12, -h + 12, 14, 16, T) + door(0, 30, 20, '#3f4f86') + P(`M-40 ${-h}q0 -42 40 -42q40 0 40 42z`, '#4c5fa8') + P(`M4 ${-h}q-2 -30 12 -40q12 6 12 40z`, '#232c55') + `<g transform="translate(14 ${-h - 22}) rotate(35)">${R(-7, -44, 14, 44, '#e8ecf6')}${R(-9, -50, 18, 9, '#ffc83d')}</g>` + (T.snow ? P(`M-30 ${-h - 26}q10 -15 26 -15q-4 10 -26 15z`, '#fff') : '') + (l > 1 ? R(-66, -34, 32, 34, '#dfe5f3') + roof(-70, -30, -34, 18, '#4c5fa8', T) + rwin(-50, -17, 8, T) : '') + (l > 2 ? star(-28, -h - 58, 9) + star(-50, -h - 40, 6) + star(58, -h - 50, 7) + R(34, -28, 30, 28, '#dfe5f3') + roof(30, 68, -28, 16, '#4c5fa8', T) + rwin(49, -13, 7, T) : ''); }
+  };
+  const wrap = s => `<g stroke="${INK}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">${s}</g>`;
+  const draw = (id, l, T) => wrap(E(0, 1, 62, 8, 'rgb(0 0 0/.16)', NS) + (id === 'home' ? HOME[T.k] : B[id])(l, T) + (id === 'fount' || id === 'well' ? '' : yard(l)));
+
+  /* 風景 */
+  const pine = (x, y, s, T) => `<g transform="translate(${x} ${y}) scale(${s})">${R(-5, -14, 10, 14, '#8a5a34')}${P('M-30 -12L0 -56L30 -12z', T.snow ? '#4d8f86' : '#4f8f45')}${P('M-24 -38L0 -80L24 -38z', T.snow ? '#5a9f95' : '#5fa24c')}${T.snow ? P('M-11 -61L0 -80L11 -61q-5 5 -11 0q-5 5 -11 0z', '#fff', NS) + P('M-15 -34L0 -56L15 -34q-7 6 -15 0q-7 6 -15 0z', '#fff', NS) : ''}</g>`;
+  const bamboo = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${[-14, 0, 13].map((d, i) => L(`M${d} 0q${i * 2 - 2} -50 ${(i - 1) * 6} ${-96 - i % 2 * 14}`, '#6fa544', 7) + L(`M${d - 4} -30h8M${d - 4 + (i - 1) * 2} -60h8`, '#557f33', 2)).join('')}${[[-24, -86, -30], [-4, -104, 20], [18, -92, 35], [-22, -58, -20], [22, -62, 25]].map(([a, b, r]) => `<path d="M0 0q14 -9 28 0q-14 7 -28 0z" fill="#7fbf52" transform="translate(${a} ${b}) rotate(${r})"/>`).join('')}</g>`;
+  const round = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${R(-6, -26, 12, 26, '#8a5a34')}${P('M-30 -26q-12 -20 6 -30q4 -22 24 -20q22 -4 25 18q18 10 5 30q-14 12 -30 4q-18 8 -30 -2z', '#6fb354')}</g>`;
+  const cloud = (x, y, s, n) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${n ? '#5a6a9a' : '#fff'}" opacity="${n ? .55 : .9}" stroke="none"><ellipse cx="0" cy="0" rx="42" ry="16"/><circle cx="-14" cy="-12" r="17"/><circle cx="12" cy="-16" r="21"/></g>`;
+  function scene(k, night) {
+    const T = { snow: k === 'Mark', night, k }, tree = k === 'Mika' ? (x, y, s) => (Math.round(x) % 2 ? bamboo(x, y, s * .95) : round(x, y, s)) : k === 'Mark' ? (x, y, s) => pine(x, y, s, T) : (x, y, s) => (Math.round(x) % 2 ? round(x, y, s * 1.05) : pine(x, y, s, T));
+    const g = { Matt: ['#9ccf74', '#86c062', '#b7dd93'], Mika: ['#abd884', '#95c96f', '#c5e6a4'], Mark: ['#eaf4fb', '#d8e9f5', '#f7fbff'] }[k];
+    const sky = night ? ['#1f2a56', '#4a5a96'] : { Matt: ['#8fd0f2', '#dff3fb'], Mika: ['#9ad8e8', '#f3f7da'], Mark: ['#9cc8ea', '#e9f4fc'] }[k];
+    const path = k === 'Mark' ? '#c9dcea' : '#ecd6a0', trees = [[36, 236, .8], [330, 208, .62], [505, 204, .6], [690, 208, .62], [963, 236, .85], [30, 420, 1], [972, 414, 1], [25, 610, 1.15], [976, 612, 1.15], [375, 352, .5], [628, 352, .5]];
+    const hill = k === 'Mark' ? P('M0 220L110 96L200 190L300 70L420 200L560 90L680 196L800 84L910 180L1000 110V260H0z', '#bcd6ea') + P('M300 70l-38 38l18 -4l14 10l16 -12l22 8zM800 84l-36 34l18 -4l12 10l16 -10l22 6zM110 96l-26 30l14 -4l12 8l14 -8l14 4z', '#fff') : k === 'Mika' ? P('M0 230q60 -150 130 -150q60 0 90 110q40 -160 120 -160q80 0 110 160q50 -120 120 -120q70 0 110 120q50 -150 130 -140q80 0 190 180v30H0z', '#a9cdb8') : P('M0 220q120 -120 260 -40q120 -110 260 -10q140 -110 260 10q110 -80 220 10v70H0z', '#8fc489');
+    return `<defs><linearGradient id="tsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs>
+      <rect width="1000" height="680" fill="url(#tsky)"/>
+      ${night ? [[80, 40], [190, 80], [310, 34], [450, 62], [560, 26], [660, 80], [920, 60], [860, 120], [40, 110]].map(([x, y], i) => C(x, y + 50, i % 3 + 1.6, '#fff')).join('') + C(905, 116, 28, '#ffeeb5') + C(893, 108, 25, sky[0]) : C(870, 122, 32, '#ffd95c') + C(870, 122, 44, '#ffd95c', 'opacity=".28"')}
+      ${cloud(180, 118, 1, night)}${cloud(500, 110, .8, night)}<g ${night ? 'opacity=".7"' : ''}>${hill}</g>
+      ${P('M0 214q250 -34 500 -8q250 -26 500 8v466H0z', g[0])}${P('M0 372q240 -30 520 0q250 26 480 -6v314H0z', g[1])}${P('M0 548q260 -24 520 0q240 18 480 -4v136H0z', g[2], 'opacity=".6"')}
+      ${L('M-10 300Q250 272 500 300T1010 296', path, 26)}${L('M-10 466Q250 438 500 466T1010 460', path, 32)}${L('M150 292Q96 380 150 458M500 300Q560 380 500 466M850 304Q904 380 846 456M500 466Q470 560 500 690', path, 24)}
+      <g stroke="${INK}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${trees.map(t => tree(...t)).join('')}</g>
+      ${night ? '<rect width="1000" height="680" fill="#17204a" opacity=".34"/>' : ''}`;
+  }
+  /* 小苗：st 0 剛發芽、1 長高、2 花苞、3 開花 */
+  const SC = { chi: '#ff7a9c', math: '#4b8df0', soc: '#ff9d3d', sci: '#b07be8' };
+  function plant(st, subj) {
+    const c = SC[subj] || FC[0], leaf = (x, y, d, s = 1) => `<path d="M${x} ${y}q${d * 12 * s} ${-14 * s} ${d * 24 * s} ${-4 * s}q${-d * 8 * s} ${12 * s} ${-d * 24 * s} ${4 * s}z" fill="#79c25a"/>`;
+    const pot = P('M-30 -4h60l-7 30h-46z', '#d98a57') + R(-34, -12, 68, 11, '#e59d6b', 4) + E(0, -12, 28, 4, '#7a4e2c', NS);
+    const s = st === 0 ? L('M0 -13v-14', '#4d8b3a', 4) + leaf(0, -25, 1) + leaf(0, -25, -1)
+      : st === 1 ? L('M0 -13v-40', '#4d8b3a', 4.4) + leaf(0, -24, 1) + leaf(0, -32, -1) + leaf(0, -51, 1, .8) + leaf(0, -51, -1, .8)
+      : st === 2 ? L('M0 -13v-50', '#4d8b3a', 4.4) + leaf(0, -24, 1) + leaf(0, -36, -1) + P('M-10 -62q-3 -20 10 -28q13 8 10 28q-10 7 -20 0z', c) + P('M-11 -60q5 -12 11 -2q6 -10 11 2q-11 9 -22 0z', '#79c25a')
+      : L('M0 -13v-50', '#4d8b3a', 4.4) + leaf(0, -24, 1) + leaf(0, -36, -1) + [0, 60, 120, 180, 240, 300].map(a => `<ellipse cx="0" cy="-15" rx="9" ry="12" fill="${c}" transform="translate(0 -74) rotate(${a})"/>`).join('') + C(0, -74, 9, '#ffd95c');
+    return `<svg viewBox="-50 -108 100 138" aria-hidden="true">${wrap(pot + s)}</svg>`;
+  }
+  const MATI = {
+    chi: P('M3 8l9 -4q8 5 17 0l0 17q-9 5 -17 0l-9 4z', '#ff9db8') + L('M12 4v17M20 6v17', '#d9577c', 1.6),
+    math: P('M4 21l3 -12l9 -5l10 5l3 12l-9 5h-11z', '#aeb7c2') + L('M7 9l8 5l11 -5M15 14l-1 12', '#7c8794', 1.8),
+    soc: R(3, 6, 26, 9, '#e08055', 1.5) + R(3, 16, 12, 9, '#e08055', 1.5) + R(17, 16, 12, 9, '#c9683f', 1.5),
+    sci: R(3, 12, 24, 10, '#b57a48', 5) + E(26, 17, 4, 5, '#f0d2a0') + R(6, 5, 20, 8, '#c98b55', 4) + E(25, 9, 3, 4, '#f0d2a0'),
+    fl: [0, 72, 144, 216, 288].map(a => C((16 + Math.sin(a * Math.PI / 180) * 7).toFixed(1), (15 - Math.cos(a * Math.PI / 180) * 7).toFixed(1), 5.6, '#ffb43d')).join('') + C(16, 15, 4, '#fff3b0')
+  };
+  const mat = k => `<svg class="mati" viewBox="0 0 32 30" aria-hidden="true"><g stroke="${INK}" stroke-width="1.8" stroke-linejoin="round">${MATI[k]}</g></svg>`;
+  window.TOWN_ART = { draw, scene, plant, mat, flower, FC, SC };
+})();
+
+</script>
+<script>
 {
 /* ================= 基本設定：小朋友與教科書版本 =================
    之後換年級或換版本，只要改這裡。
@@ -8099,7 +8255,7 @@ async function setSecret(who, p) {
 
 /* --- 合併兩台裝置的紀錄 --- */
 const canon = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(x => [x, v[x]])) : v);
-const normRec = m => Object.assign({ stars: 0, wb: {}, sheets: {}, lv: {}, snacks: 0, own: {}, wear: {}, ep: 0, log: [] }, m);
+const normRec = m => Object.assign({ stars: 0, wb: {}, sheets: {}, lv: {}, snacks: 0, own: {}, wear: {}, mat: {}, town: {}, ep: 0, log: [] }, m);
 const same = (a, b) => canon(a) === canon(b);
 function mergeRec(local, base, remote) {
   const l = normRec(local), r = normRec(remote);
@@ -8113,6 +8269,8 @@ function mergeRec(local, base, remote) {
   out.ep = r.ep; out.stars = add(l.stars, r.stars, b.stars); out.snacks = add(l.snacks, r.snacks, b.snacks); out.seq = Math.max(l.seq || 0, r.seq || 0);
   out.log = mergeLog(l.log, r.log);
   out.own = Object.assign({}, r.own, l.own);
+  out.mat = {}; for (const k of keys(l.mat, r.mat)) out.mat[k] = add(l.mat[k], r.mat[k], b.mat[k]);
+  out.town = {}; for (const k of keys(l.town, r.town)) out.town[k] = Math.max(l.town[k] || 0, r.town[k] || 0); // 小鎮：同一棟用等級高的
   for (const f of ['lv', 'seen']) { out[f] = {}; for (const k of keys(l[f], r[f])) out[f][k] = Math.max((l[f] || {})[k] || 0, (r[f] || {})[k] || 0); }
   out.wear = {}; for (const k of keys(l.wear, r.wear)) if (pick(l.wear[k], r.wear[k], b.wear[k])) out.wear[k] = 1;
   out.sheets = {};
@@ -8175,7 +8333,7 @@ let syncTimer = null;
 const flush = () => { clearTimeout(syncTimer); for (const k in KIDS) if (linked(k) && dirty(k)) syncKid(k); };
 function syncSoon(ms = 2000) { clearTimeout(syncTimer); syncTimer = setTimeout(flush, ms); }
 /* 只在不會打斷作答的畫面更新 */
-function calmRender() { if (S && !PIN && !S.anim && !S.reset && !S.tlist && ['home', 'wb', 'closet'].includes(S.view)) { const y = window.scrollY; render(); window.scrollTo(0, y); } }
+function calmRender() { if (S && !PIN && !S.anim && !S.reset && !S.tlist && ['home', 'wb', 'closet', 'town'].includes(S.view) && !S.lot) { const y = window.scrollY; render(); window.scrollTo(0, y); } }
 if (CLOUD) {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') flush();
@@ -8444,22 +8602,24 @@ function startExam(range) {
 }
 function grade() {
   const Q = S.quiz; Q.done = true; Q.secs = Math.round((Date.now() - Q.t0) / 1000);
-  let ok = 0;
+  let ok = 0, fix = 0;
   for (const it of Q.items) {
-    const q = rq(it); it.ok = check(q, it.a);
+    const q = rq(it), good = check(q, it.a); it.ok = good && it.a1 === undefined; it.r = good && !it.ok;
     if (it.ok) ok++;
-    else addWrong(q, it);
+    else { addWrong(q, it); if (it.r) fix++; }
   }
-  Q.ok = ok; Q.stars = ok;
+  Q.ok = ok; Q.fix = fix; Q.stars = ok + fix; Q.got = ok * 2 + fix; earn(Q.subj, Q.got);
+  Q.fl = ok === Q.items.length && ok >= 8 ? 1 : 0; // 滿分送一朵花，很少錯的小朋友也拿得到花朵
   Q.score = Q.kind === 'paper' ? Q.items.reduce((a, it) => a + (it.ok ? it.pts : 0), 0) : Math.round(ok / Q.items.length * 100);
-  me().stars += ok; Q.lid = addLog(Q); save();
-  if (Q.sheet) Q.reward = sheetDone(Q);
+  me().stars += Q.stars; Q.lid = addLog(Q); save();
+  if (Q.sheet) { Q.reward = sheetDone(Q); if (Q.reward.first) Q.fl++; }
+  if (Q.fl) { earn('fl', Q.fl); save(); }
   S.view = 'result';
 }
 function addWrong(q, it) {
   const key = q.subj + ':' + q.skill, w = me().wb[key] || { subj: q.subj, skill: q.skill, miss: 0, streak: 0, done: false };
   w.book = S.quiz.kind === 'ext' ? unitOf(q).book || S.quiz.book : S.quiz.book;
-  w.miss++; w.streak = 0; w.done = false; w.last = it.k || null; w.at = w.t = Date.now();
+  w.miss++; wilt(w); w.last = it.k || null; w.at = w.t = Date.now();
   me().wb[key] = w; save();
 }
 function newPrac(key, from) {
@@ -8472,6 +8632,7 @@ function newPrac(key, from) {
     let c = BANK[subj].questions.filter(q => q.skill === sk && allowType(q, mode));
     const own = c.filter(q => unitOf(q).book === w.book); // 有些題型好幾本課本共用：相似題只出同一本課本的
     if (own.length) c = own;
+    if (!c.length) c = BANK[subj].questions.filter(q => q.skill === sk); // 這種作答方式沒有題目時，也要能澆水
     if (c.length > 1) c = c.filter(q => subj + ':' + q.id !== last);
     if (!c.length) return;
     it = { k: subj + ':' + shuffle(c)[0].id };
@@ -8483,16 +8644,23 @@ function newPrac(key, from) {
   S.view = 'prac';
 }
 function submitPrac() {
-  const P = S.prac, q = rq(P.it); if (P.res) return;
-  const ok = check(q, P.it.a);
+  const P = S.prac, q = rq(P.it); if (P.res || !filled(P.it.a) || sameAns(P.it)) return;
+  const first = P.it.a1 === undefined, r = tryItem(P.it, q), ok = r === 'ok';
   const key = P.key, w = me().wb[key] || { subj: q.subj, skill: q.skill, book: book(), miss: 0, streak: 0, done: false };
-  let gained = 0, mastered = false;
-  if (ok) { w.streak++; gained = 1; if (w.streak >= 2 && !w.done) { w.done = true; mastered = true; gained += 3; } }
-  else { w.streak = 0; w.done = false; w.miss++; }
-  w.t = Date.now(); me().wb[key] = w; me().stars += gained; logPrac(P.it, q, ok); save();
-  P.res = { ok, gained, mastered };
+  let gained = 0, mastered = false, bloom = false, got = 0;
+  if (ok) {
+    const up = canBloom(w); if (w.done && !w.dn) w.dn = w.t || 0;
+    w.streak++; gained = 1; got = 2;
+    if (w.streak >= 2 && !w.done) { w.done = true; w.dn = Date.now(); mastered = true; gained += 3; }
+    else if (up) { w.bl = Date.now(); bloom = true; gained += 2; earn('fl', 1); }
+  } else if (r === 'fix') { gained = 1; got = 1; }
+  if (!ok && first) { wilt(w); w.miss++; }
+  w.t = Date.now(); me().wb[key] = w;
+  if (r === 'tip') { save(); if (q.type === 'choice') P.it.a = null; render(); return; }
+  me().stars += gained; earn(q.subj, got); logPrac(P.it, q, ok); save();
+  P.res = { ok, fix: r === 'fix', gained, mastered, bloom, got, wait: ok && !mastered && !bloom && w.done && !w.bl };
   render();
-  if (ok) burst(mastered ? 10 : 5);
+  if (ok) burst(mastered || bloom ? 10 : 5);
 }
 
 
@@ -8500,7 +8668,7 @@ function submitPrac() {
 /* ================= 作答紀錄（給家長看） =================
    m.log 每一筆是一次交卷：{ id, t 交卷時間, kd 種類, sj 科目, bk 課本, sc 得分, n 題數, ok 答對, sec 秒數, its 每一題 }。
    its 只存題號或「題型＋種子」和小朋友的答案（題目內容看的時候再從題庫拿），h 是題目的短代碼：題庫後來改過這一題就會對不上。
-   w＝答錯、sk＝題型、f＝家長改判算對、p＝配分。太舊的會自動拿掉，讓總長度不超過 LOG_MAX。 */
+   w＝答錯（有兩次機會的題目看第一次，a 也是第一次的答案）、r＝看提示後自己答對、sk＝題型、f＝家長改判算對、p＝配分。太舊的會自動拿掉，讓總長度不超過 LOG_MAX。 */
 const LOG_MAX = 150000;
 const qHash = q => hash36(q.q + '|' + rightText(q));
 function trimLog(L) {
@@ -8516,7 +8684,8 @@ function mergeLog(a, b) {
 }
 function logItem(it, q, ok) {
   const o = it.k ? { k: it.k } : it.x ? { x: it.x } : { g: it.g, seed: it.seed };
-  if (filled(it.a) || (Array.isArray(it.a) && it.a.some(x => x))) o.a = clone(it.a);
+  const a = it.a1 !== undefined ? it.a1 : it.a; if (filled(a) || (Array.isArray(a) && a.some(x => x))) o.a = clone(a);
+  if (it.r) o.r = 1;
   if (it.pts) o.p = it.pts;
   if (!ok) { o.w = 1; o.sk = q.subj + ':' + q.skill; }
   o.h = qHash(q); return o;
@@ -8739,7 +8908,7 @@ function vReset() {
   const k = S.reset, m = prog(k), others = Object.keys(KIDS).filter(x => x !== k).join('、');
   return `<div class="ov" data-a="resetno"><div class="panel" role="dialog" aria-label="重設紀錄" style="width:min(560px,100%)">
     <div class="head"><h2>要清掉 ${esc(k)} 的紀錄嗎？</h2></div>
-    <p>會清掉：${STAR}星星 ${m.stars} 顆、零食 ${m.snacks} 個、錯題本 ${Object.keys(m.wb).length} 種題型、作答紀錄、徽章、等級、複習卷成績、服裝配件。</p>
+    <p>會清掉：${STAR}星星 ${m.stars} 顆、零食 ${m.snacks} 個、錯題本 ${Object.keys(m.wb).length} 種題型、作答紀錄、徽章、小苗園、小鎮和材料、等級、複習卷成績、服裝配件。</p>
     <p><b>清掉以後沒辦法復原。</b>${esc(others)} 的紀錄不會受影響，${CLOUD ? '每台裝置上的 ' + esc(k) + ' 紀錄都會一起清掉。' : '別台裝置上的紀錄也不會變。'}登入密碼不會清掉。</p>
     <div class="navrow"><button class="btn pri" data-a="resetno">不要，保留紀錄</button><span class="sp"></span><button class="btn warn" data-a="resetyes" data-v="${esc(k)}">確定清掉 ${esc(k)} 的紀錄</button></div>
   </div></div>`;
@@ -8759,14 +8928,158 @@ function sheetsCard(us, counts) {
     <p class="hint">同一個單元要照順序挑戰；每次打開題目都會換。三張都做完，會再出一張「錯題卷」，專門練前面錯過的題型，過關也算進等級。</p></div>`;
 }
 
+/* ================= 答錯先提示、再試一次 =================
+   相似題、快速練習、擴充練習、預習：第一次答錯先給提示，可以再試一次；第二次還是錯，才看正確答案和解析。
+   it.a1＝第一次寫的答案（有值就是第一次答錯了）、it.tip＝提示、it.ck＝檢查結果（1 一次就對、2 看提示後答對、3 兩次都錯）。
+   得分只算第一次；看提示後答對算「訂正」（it.r）。複習卷和總複習是考試，不給提示。
+   是非題只有兩個選項，再試一次一定會對，所以直接看解析。 */
+const canRetry = q => !q.tf && !(q.type === 'choice' && q.opts.length < 3);
+const pairs = t => { const s = String(t).replace(/[^\u4e00-\u9fffA-Za-z0-9]/g, ''), o = new Set(); for (let i = 0; i < s.length - 1; i++) o.add(s.slice(i, i + 2)); return o; };
+/* 提示裡不可以有答案：數字要整個一樣才算，文字是連續兩個字以上一樣就算（題目自己有寫的字不算） */
+function leaks(q, t) {
+  const R = [].concat(q.type === 'choice' ? q.opts[q.ans] : q.type === 'open' ? [] : q.ans, q.type === 'choice' ? [] : q.accept || []).map(x => String(x).trim()).filter(Boolean);
+  const nums = s => String(s).replace(/,(?=\d{3})/g, '').match(/\d+(?:\.\d+)?/g) || [], qn = new Set(nums(q.q)), tn = new Set(nums(t));
+  return R.some(r => { const n = nums(r).filter(x => !qn.has(x)); return n.length ? n.some(x => tn.has(x)) : r.length < 2 ? /[^\d]/.test(r) && t.includes(r) : t.includes(r); });
+}
+/* 課本重點裡和這題最像的一段，把會洩漏答案的字換成＿＿ */
+function noteTip(q) {
+  const n = noteOf(q.subj, q.skill); if (!n) return '';
+  const Q = pairs(q.q + (q.opts || []).join('')), stop = q.q;
+  let best = '', top = 1;
+  for (const p of n.paras) { const t = p.replace(/\[\[|\]\]/g, ''); let c = 0; for (const x of pairs(t)) if (Q.has(x)) c++; if (c > top) { top = c; best = t; } }
+  if (!best) return '';
+  const R = [].concat(q.type === 'choice' ? q.opts[q.ans] : q.type === 'open' ? [] : q.ans, q.type === 'choice' ? [] : q.accept || []).map(String);
+  for (const r of R) for (let len = r.length; len >= Math.min(2, r.length) && len > 0; len--) for (let i = 0; i + len <= r.length; i++) { const w = r.slice(i, i + len); if (/^[\u4e00-\u9fffA-Za-z0-9ㄅ-ㄩˊˇˋ˙.]+$/.test(w) && !stop.includes(w) && best.includes(w)) best = best.split(w).join('＿＿'); }
+  best = best.replace(/(＿＿[的、]?)+/g, '＿＿');
+  return (best.match(/＿＿/g) || []).length > 3 || best.replace(/＿/g, '').length < 10 || leaks(q, best) ? '' : best;
+}
+function hintOf(q, a) {
+  if (q.type === 'open') { const t = norm(a), n = (q.keys || []).length, k = (q.keys || []).filter(g => g.some(w => t.includes(norm(w)))).length; return n > 1 ? `要寫到 ${n} 個重點，你已經寫到 ${k} 個。再想想看，少了什麼？` : '意思要寫得更完整一點，把題目問的重點寫出來。'; }
+  const m = missOf(q, a), s0 = (stepsOf(q)[0] || {}).say || '';
+  const t = [q.hint, m.hit, m.common, noteTip(q), q.subj === 'math' ? s0 : ''].find(x => x && !leaks(q, x));
+  return t || (q.type === 'choice' ? '先把一定不對的選項刪掉，再把剩下的選項放回題目讀一次。' : '把題目再讀一次，圈出題目給的條件，看看漏了哪一個。');
+}
+/* 檢查一題：回傳 'tip' 先給提示、'ok' 一次就對、'fix' 看提示後答對、'no' 錯 */
+function tryItem(it, q) {
+  const ok = check(q, it.a);
+  if (it.a1 === undefined && !ok) { it.a1 = clone(it.a); if (canRetry(q)) { it.tip = hintOf(q, it.a); return 'tip'; } }
+  if (!ok) { it.ck = 3; return 'no'; }
+  if (it.a1 === undefined) { it.ck = 1; return 'ok'; }
+  it.ck = 2; it.r = true; return 'fix';
+}
+const sameAns = it => it.a1 !== undefined && !it.ck && same(it.a, it.a1);
+const tipHtml = (it, q, demo) => it.tip && !it.ck ? `<div class="tipbox" role="status"><div class="mascot sm">${mascotOf(S.kid)}</div><div><b class="hand">差一點點！看提示，再試一次。</b><p>${esc(it.tip)}</p>${demo ? `<button class="btn" data-a="tipdemo" style="min-height:44px">看動畫教學</button>` : ''}</div></div>` : '';
+
+/* ================= 小苗園（錯題本） =================
+   錯題的題型就是一株小苗。0 發芽 → 連續答對 1 次長高 → 連續答對 2 次變花苞（已掌握）→ 隔天以後再答對一次就開花。
+   開花以後又答錯，會變回小苗。w.dn＝變花苞的時間、w.bl＝開花的時間。 */
+const stageOf = w => w.done ? (w.bl ? 3 : 2) : w.streak > 0 ? 1 : 0;
+const canBloom = w => w.done && !w.bl && dayOf(Date.now()) > dayOf(w.dn || w.t || 0);
+const wilt = w => { w.streak = 0; w.done = false; delete w.bl; delete w.dn; };
+const gardenTodo = () => Object.values(me().wb).filter(w => !w.done || canBloom(w)).length;
+const STAGE = ['剛發芽', '長高了', '長出花苞', '開花了'];
+
+/* ================= 小鎮 =================
+   每一科答對拿一種材料，四科都要練才蓋得完。小苗開花會拿到花朵。
+   存檔只有兩樣：m.mat＝總共拿過多少材料（只會增加）、m.town＝每棟建築的等級。
+   手上的材料＝見面禮＋拿過的－蓋房子用掉的（從等級算出來），所以兩台裝置合併時不會重複扣。
+   因此上線以後不要調高 COST，不然小朋友手上的材料會變少。 */
+const ART = window.TOWN_ART;
+const MAT = { chi: '彩布', math: '石頭', soc: '磚塊', sci: '木頭', fl: '花朵' }, GIFT = 6, TMAX = 3;
+const matIcon = k => ART.mat(k);
+const TOWNS = { Matt: ['森林小鎮', '貓頭鷹樹屋'], Mika: ['竹林小鎮', '熊貓竹屋'], Mark: ['冰雪小鎮', '企鵝冰屋'] };
+/* need＝小鎮總等級要到多少才開放；cost＝三個等級各要的 [彩布, 石頭, 磚塊, 木頭, 花朵]；x、y、z＝在地圖上的位置和大小 */
+const LOTS = [
+  { id: 'home', x: 380, y: 440, z: .96, need: 0, cost: [[0, 0, 0, 0, 0], [12, 12, 12, 12, 0], [26, 26, 26, 26, 2]], say: ['歡迎來我家玩！', '我家變大了，謝謝你！', '這是全鎮最棒的家！'] },
+  { id: 'well', name: '水井', x: 640, y: 440, z: .9, need: 0, cost: [[3, 3, 3, 3, 0], [6, 10, 6, 6, 0], [12, 18, 12, 12, 1]], say: ['有乾淨的水可以喝了！', '井邊種了小樹，好漂亮。', '大家都來這裡聊天。'] },
+  { id: 'book', name: '圖書館', x: 150, y: 440, z: .92, need: 1, cost: [[16, 4, 6, 8, 0], [30, 8, 10, 12, 0], [50, 14, 16, 20, 1]], say: ['好多故事書可以看！', '圖書館有新的窗戶了。', '連門口都有書架！'] },
+  { id: 'clock', name: '鐘樓', x: 860, y: 440, z: .9, need: 1, cost: [[4, 16, 8, 6, 0], [8, 30, 12, 10, 0], [14, 50, 20, 16, 1]], say: ['噹噹噹！現在幾點了？', '鐘樓變高了。', '全鎮都看得到時間！'] },
+  { id: 'shop', name: '麵包店', x: 150, y: 606, z: 1.02, need: 2, cost: [[8, 6, 8, 10, 0], [14, 12, 14, 16, 0], [24, 20, 24, 28, 1]], say: ['好香的麵包出爐了！', '有煙囪，可以烤更多麵包。', '可以坐在外面吃點心了。'] },
+  { id: 'green', name: '溫室', x: 860, y: 606, z: 1.02, need: 2, cost: [[6, 8, 4, 16, 0], [10, 12, 8, 30, 0], [16, 20, 14, 50, 2]], say: ['這裡可以種好多植物。', '向日葵長得好高！', '溫室裡一年四季都有花。'] },
+  { id: 'muse', name: '博物館', x: 640, y: 606, z: 1, need: 5, cost: [[8, 6, 18, 4, 0], [12, 10, 32, 8, 0], [20, 16, 54, 14, 1]], say: ['來看看以前的人怎麼生活。', '博物館有新展覽了。', '這裡收藏了全鎮的故事。'] },
+  { id: 'mill', name: '風車', x: 140, y: 276, z: .8, need: 5, cost: [[12, 8, 6, 14, 0], [18, 14, 10, 24, 0], [30, 24, 18, 40, 1]], say: ['風車轉呀轉！', '麥子長出來了。', '彩色風車最漂亮！'] },
+  { id: 'post', name: '郵局', x: 380, y: 606, z: 1, need: 8, cost: [[14, 8, 12, 8, 0], [24, 14, 20, 14, 0], [40, 22, 32, 24, 1]], say: ['可以寄信給朋友了！', '有送信的小車了。', '會飛的信，咻！'] },
+  { id: 'fount', name: '噴水池', x: 620, y: 276, z: .8, need: 11, cost: [[8, 18, 12, 6, 2], [14, 32, 20, 12, 3], [24, 50, 32, 20, 4]], say: ['嘩啦啦，好涼快！', '噴水池有兩層了。', '星星噴水池，許個願吧！'] },
+  { id: 'play', name: '摩天輪', x: 380, y: 276, z: .8, need: 14, cost: [[18, 18, 18, 18, 1], [30, 30, 30, 30, 2], [50, 50, 50, 50, 3]], say: ['坐上去可以看到全鎮！', '可以買票了！', '有氣球，好熱鬧！'] },
+  { id: 'star', name: '觀星台', x: 860, y: 276, z: .8, need: 18, cost: [[20, 26, 20, 20, 2], [34, 44, 34, 34, 3], [56, 70, 56, 56, 5]], say: ['晚上一起看星星吧。', '望遠鏡看得更遠了。', '看到流星了，你最棒！'] }
+];
+const LOTI = Object.fromEntries(LOTS.map(b => [b.id, b])), MKEYS = Object.keys(MAT);
+const blvl = (id, m = me()) => Math.min(TMAX, Math.max(id === 'home' ? 1 : 0, (m.town || {})[id] || 0));
+const lotName = b => b.name || TOWNS[S.kid][1];
+const townSum = (m = me()) => LOTS.reduce((a, b) => a + blvl(b.id, m), 0) - 1; // 一開始就有的家不算
+function mats(m = me()) {
+  const o = {}; for (const k of MKEYS) o[k] = (k === 'fl' ? 0 : GIFT) + ((m.mat || {})[k] || 0);
+  for (const b of LOTS) for (let l = 0; l < blvl(b.id, m); l++) b.cost[l].forEach((c, i) => { o[MKEYS[i]] -= c; });
+  for (const k of MKEYS) o[k] = Math.max(0, o[k]); return o;
+}
+const townOpen = b => townSum() >= b.need;
+const costOf = b => blvl(b.id) < TMAX ? b.cost[blvl(b.id)] : null;
+const lacks = b => { const h = mats(), c = costOf(b); return c ? MKEYS.map((k, i) => [k, c[i] - h[k]]).filter(x => x[1] > 0) : []; };
+const canBuild = b => townOpen(b) && !!costOf(b) && !lacks(b).length;
+function earn(k, n) { if (!n) return; const m = me(); m.mat = m.mat || {}; m.mat[k] = (m.mat[k] || 0) + n; }
+const gotHtml = (k, n) => `<span class="mt">${matIcon(k)}<b>+${n}</b> ${MAT[k]}</span>`;
+function buildLot(id) {
+  const b = LOTI[id], m = me(); if (!b || !canBuild(b)) return false;
+  m.town = m.town || {}; m.town[id] = blvl(id) + 1; save(); S.lot = { id, built: true }; return true;
+}
+/* 還沒蓋的排前面 */
+const readyLots = () => LOTS.filter(canBuild).sort((a, b) => blvl(a.id) - blvl(b.id));
+const readyText = b => `材料夠了！可以${blvl(b.id) ? '升級' : '蓋'}「${lotName(b)}」囉。`;
+const TRANK = [[0, '小空地'], [3, '小村莊'], [8, '小鎮'], [16, '熱鬧小鎮'], [26, '大城市'], [35, '夢想城市']];
+const townRank = n => TRANK.filter(r => n >= r[0]).pop()[1];
+const isNight = () => { const h = twDate(Date.now()).getUTCHours(); return h >= 18 || h < 6; };
+/* 開花的小苗會種在小鎮的草地上，最多畫 30 朵 */
+const FSPOT = Array.from({ length: 30 }, (_, i) => [[60, 245, 285, 480, 530, 745, 930][i % 7] + (i * 37 % 34) - 17, [330, 500, 352, 524, 622][i % 5] + (i * 13 % 14)]);
+function townSvg(k, m, only) {
+  const T = { k, snow: k === 'Mark', night: isNight() }, by = LOTS.slice().sort((a, b) => a.y - b.y), fl = Object.values(m.wb).filter(w => w.bl).slice(0, FSPOT.length);
+  const sum = townSum(m);
+  return `<svg viewBox="0 70 1000 600" role="img" aria-label="${esc(k)} 的${TOWNS[k][0]}">${ART.scene(k, T.night)}
+    ${fl.map((w, i) => ART.flower(FSPOT[i][0], FSPOT[i][1], ART.SC[w.subj] || '#ffd24d', 1.25)).join('')}
+    ${by.map(b => { const l = blvl(b.id, m); return `<g transform="translate(${b.x} ${b.y}) scale(${b.z * (l ? .9 + l * .05 : 1)})"${S.lot && S.lot.built && S.lot.id === b.id && !only ? ' class="tnew"' : ''}>${l ? `<g>${ART.draw(b.id, l, T)}</g>` : only ? '' : `<ellipse cx="0" cy="-6" rx="62" ry="17" fill="${sum >= b.need ? '#fff' : '#000'}" fill-opacity="${sum >= b.need ? .5 : .1}" stroke="${sum >= b.need ? '#8a5a34' : '#777'}" stroke-width="3" stroke-dasharray="9 7"/>`}</g>`; }).join('')}</svg>`;
+}
+const matBar = () => { const h = mats(); return `<div class="matbar">${MKEYS.map(k => `<span class="mt">${matIcon(k)}<b>${h[k]}</b> ${MAT[k]}</span>`).join('')}</div>`; };
+const nextLot = () => LOTS.filter(b => townOpen(b) && costOf(b)).sort((a, b) => lacks(a).reduce((s, x) => s + x[1], 0) - lacks(b).reduce((s, x) => s + x[1], 0))[0];
+function vTown() {
+  const K = KIDS[S.kid], m = me(), n = townSum(), ready = readyLots(), nx = nextLot(), lk = nx ? lacks(nx) : [];
+  const talk = n === 35 ? '全部蓋完了！這是世界上最棒的小鎮！' : ready.length ? readyText(ready[0]) : nx ? `想${blvl(nx.id) ? '升級' : '蓋'}「${lotName(nx)}」，還差 ${lk.map(([k, c]) => `${MAT[k]} ${c} 個`).join('、')}。` : '';
+  return `<main><div class="wrap">
+    <div class="townhead"><div><h1>${esc(S.kid)} 的${TOWNS[S.kid][0]}</h1><p class="hint" style="font-size:17px">現在是「<b>${townRank(n)}</b>」，蓋好和升級一共 ${n} / 35 次。</p></div>${matBar()}</div>
+    <div class="townscroll" tabindex="0" role="region" aria-label="小鎮地圖"><div class="townmap">${townSvg(S.kid, m)}
+      ${LOTS.map(b => { const l = blvl(b.id), op = townOpen(b), cb = canBuild(b); return `<button class="lot ${cb ? 'can' : ''}" data-a="lot" data-v="${b.id}" style="left:${b.x / 10}%;top:${((b.y - 70) / 6).toFixed(1)}%;width:${(15.5 * b.z).toFixed(1)}%;height:${(25.6 * b.z).toFixed(1)}%" aria-label="${lotName(b)}，${l ? `第 ${l} 級` : op ? '還沒蓋' : '還沒開放'}${cb ? '，材料夠了' : ''}"><span>${l || op ? lotName(b) : '還沒開放'}${l ? `<i>${'★'.repeat(l)}</i>` : ''}</span>${cb ? `<em${l ? '' : ' class="new"'}>${l ? '可升級' : '可以蓋'}</em>` : ''}</button>`; }).join('')}
+      <div class="townpal"><div class="mascot">${mascotOf(S.kid)}</div></div></div></div>
+    <div class="say" style="margin:16px 0"><div class="mascot sm">${mascotOf(S.kid)}</div><div class="bubble hand" style="font-size:22px">${talk}</div></div>
+    <div class="card"><p class="lab">想要哪一種材料？點一下就去練習那一科</p>
+      <div class="matgo">${subjsOf(S.kid).map(s => `<button data-a="tsubj" data-v="${s}">${matIcon(s)}<b>${SUBJ[s]}</b><small>答對拿${MAT[s]}</small></button>`).join('')}<button data-a="wb">${matIcon('fl')}<b>小苗園</b><small>小苗開花拿花朵</small></button></div>
+      <p class="hint">一次就答對拿 2 個，看提示後答對拿 1 個。複習卷、總複習、快速練習、相似題都可以拿材料。整份滿分，或第一次通過一張複習卷，也會拿到一朵花。</p></div>
+  </div></main>`;
+}
+function vLot() {
+  const b = LOTI[S.lot.id], l = blvl(b.id), op = townOpen(b), c = costOf(b), h = mats(), ok = canBuild(b), T = { k: S.kid, snow: S.kid === 'Mark', night: false }, lk = lacks(b);
+  return `<div class="ov" data-a="lotx"><div class="panel lotp" role="dialog" aria-label="${lotName(b)}">
+    <div class="head"><h2>${op || l ? lotName(b) : '還沒開放'}${l ? `　<span style="color:var(--gold)">${'★'.repeat(l)}</span>` : ''}</h2><button class="btn" data-a="lotx">關閉</button></div>
+    <div class="lotpic ${S.lot.built ? 'tnew' : ''}"><svg viewBox="-100 -170 200 190" aria-hidden="true">${l ? ART.draw(b.id, l, T) : `<g opacity="${op ? .35 : .12}">${ART.draw(b.id, 1, T)}</g>`}</svg></div>
+    ${l ? `<p class="bubble hand" style="font-size:21px">${b.say[l - 1]}</p>` : ''}
+    ${!op && !l ? `<p>再蓋或升級 <b>${b.need - townSum()}</b> 次，這塊地就會開放。</p>` : c ? `<p class="lab" style="margin:12px 0 8px">${l ? `升到第 ${l + 1} 級` : '蓋這棟'}需要</p><div class="matbar" style="justify-content:center">${MKEYS.map((k, i) => c[i] ? `<span class="mt ${h[k] >= c[i] ? 'ok' : 'no'}">${matIcon(k)}<b>${Math.min(h[k], c[i])} / ${c[i]}</b> ${MAT[k]}</span>` : '').join('')}</div>
+      <div class="navrow" style="justify-content:center"><button class="btn pri" data-a="tbuild" data-v="${b.id}" ${ok ? '' : 'disabled'}>${ok ? (l ? '升級！' : '蓋起來！') : '材料還不夠'}</button>${lk.length ? (([k]) => k === 'fl' ? `<button class="btn" data-a="wb">去小苗園拿花朵</button>` : `<button class="btn" data-a="tsubj" data-v="${k}">去練${SUBJ[k]}拿${MAT[k]}</button>`)(lk.sort((x, y) => y[1] - x[1])[0]) : ''}</div>` : '<p><b>已經是最高級了，太厲害了！</b></p>'}
+  </div></div>`;
+}
+function townCard() {
+  const ready = readyLots(), n = townSum();
+  return `<div class="card towncard"><button class="tprev" data-a="town" aria-label="去小鎮">${townSvg(S.kid, me(), true)}</button>
+    <div><p class="lab" style="margin:0">${esc(S.kid)} 的${TOWNS[S.kid][0]}：<b>${townRank(n)}</b></p>${matBar()}
+      <p class="hint" style="margin:0">${ready.length ? readyText(ready[0]) : `練${SUBJ[S.subj]}答對，可以拿${MAT[S.subj]}蓋小鎮。`}</p></div>
+    <button class="btn pri" data-a="town">去小鎮</button></div>`;
+}
+
 /* ================= 畫面 ================= */
 function header() {
-  const k = S.kid, wbn = k ? Object.values(me().wb).filter(w => !w.done).length : 0;
+  const k = S.kid, wbn = k ? gardenTodo() : 0;
   return `<header class="top"><div class="wrap">
     <button class="brand hand" data-a="home">${k ? mascotOf(k) : MASCOT.panda}<span>小學堂複習</span></button>
     ${k ? `<nav class="nav">
       <button data-a="home" aria-current="${S.view === 'home'}">首頁</button>
-      <button data-a="wb" aria-current="${S.view === 'wb'}">錯題本${wbn ? `（${wbn}）` : ''}</button>
+      <button data-a="wb" aria-current="${S.view === 'wb'}">小苗園${wbn ? `（${wbn}）` : ''}</button>
+      <button data-a="town" aria-current="${S.view === 'town'}">小鎮</button>
       <button data-a="closet" aria-current="${S.view === 'closet'}"><span class="snk">${SNACK}${prog(k).snacks}</span> 衣櫥</button>
       ${S.trial ? '' : `<button data-a="settings">設定</button>
       <button data-a="who"><span class="stars">${esc(k)}　${STAR}${me().stars}</span></button>`}
@@ -8842,6 +9155,7 @@ function vHome() {
         <p class="hint">${S.mode === 'pen' ? (S.subj === 'chi' || S.subj === 'soc' ? '用 Apple Pencil 作答，會出要寫字的填充題和問答題（造句），旁邊有草稿紙。' : '用 Apple Pencil 作答，會出應用題與問答題，旁邊有草稿紙。') : (S.subj === 'chi' || S.subj === 'soc' ? '只出選擇題和數字填充題；要寫字的題目請用「iPad 手寫」。' : '只出選擇題和填充題，填充題用畫面上的數字鍵盤。')}</p></div>
     </div>
     ${us.length && counts.some(c => c) ? `
+    ${townCard()}
     ${scopeCard()}
     ${lvCard()}
     ${sheetsCard(us, counts)}
@@ -8882,11 +9196,12 @@ function blanksHtml(q, it, locked, pen, qr) {
 const KEYS = ['7', '8', '9', '⌫', '4', '5', '6', '/', '1', '2', '3', '.', '0', '又', '-', '清除'];
 const keypad = () => `<div class="keypad">${KEYS.map(k => `<button class="${/\d/.test(k) ? '' : 'k2'}" data-a="key" data-v="${k}">${k}</button>`).join('')}</div>`;
 function answerArea(q, it, locked, mode, qr = 'c', paper = false) {
+  if (it.ck) locked = true;
   const pen = mode === 'pen' ? (q.txt ? 'text' : true) : false;
   if (q.type === 'choice') {
     return `<div class="opts">${it.o.map((oi, n) => {
       let cls = '';
-      if (locked) { if (oi === q.ans) cls = 'ok'; else if (oi === it.a) cls = 'bad'; }
+      if (locked) { if (oi === q.ans) cls = 'ok'; else if (oi === it.a) cls = 'bad'; } else if (it.a1 === oi) cls = 'tried';
       return `<button class="opt ${cls}" data-a="pick" data-v="${oi}" aria-pressed="${it.a === oi}" ${locked ? 'disabled' : ''}><i>${ABC[n]}</i><span>${esc(q.opts[oi])}</span></button>`;
     }).join('')}</div>`;
   }
@@ -8916,11 +9231,14 @@ function vQuiz() {
         <div class="row"><span class="pill">${typeName(q)}</span>${lvTag(q)}${extTag(q)}<span class="pill">${esc(skillName(q))}</span><span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">${Q.kind === 'ext' ? `<button class="btn" data-a="demo" data-v="${Q.i}" style="min-height:44px">動畫教學</button>` : ''}<button class="btn" data-a="read" style="min-height:44px">唸題目</button></span></div>
         <p class="qtext">${esc(q.q)}</p>${figHtml(q)}
         ${answerArea(q, it, false, Q.mode)}
+        ${tipHtml(it, q, stepsOf(q).length && !q.remix)}${it.ck ? `<div class="feedback ${it.ck < 3 ? 'ok' : 'bad'}" role="status"><div class="mascot sm">${mascotOf(S.kid)}</div><div><b class="hand" style="font-size:24px">${['', '答對了，一次就對！', '看提示後答對了，很棒！', '沒關係，先看解析，下一題再加油。'][it.ck]}</b>${it.ck === 3 ? `<p style="margin:4px 0">正確答案：<b>${esc(rightText(q))}</b></p>${missHtml(q, it.a)}` : ''}<p style="margin:4px 0">${esc(q.explain || '')}</p></div></div>` : ''}
         <div class="navrow">
           <button class="btn" data-a="prev" ${Q.i ? '' : 'disabled'}>上一題</button><span class="sp"></span>
-          ${Q.i < n - 1 ? '<button class="btn pri" data-a="next">下一題</button>' : ''}
-          <button class="btn ${Q.i === n - 1 ? 'warn' : ''}" data-a="submit">交卷</button>
+          ${it.ck ? '' : `<button class="btn pri" data-a="qcheck" id="qchk" ${filled(it.a) && !sameAns(it) ? '' : 'disabled'}>${it.tip ? '再檢查一次' : '檢查答案'}</button>`}
+          ${Q.i < n - 1 ? `<button class="btn ${it.ck ? 'pri' : ''}" data-a="next">下一題</button>` : ''}
+          <button class="btn ${Q.i === n - 1 && (it.ck || !filled(it.a)) ? 'warn' : ''}" data-a="submit">交卷</button>
         </div>
+        ${it.ck || it.tip ? '' : `<p class="hint">寫完按「檢查答案」。${canRetry(q) ? '第一次答錯會給提示，可以再試一次。' : ''}</p>`}
         ${Q.confirm ? `<div class="feedback bad"><div><b>還有 ${left} 題沒寫，確定要交卷嗎？</b><div class="navrow"><button class="btn warn" data-a="submit2">確定交卷</button><button class="btn" data-a="nosubmit">回去寫</button></div></div></div>` : ''}
         ${Q.mode === 'key' ? `<p class="hint"><button class="btn" data-a="padtoggle" style="min-height:44px">${S.padOn ? '收起草稿紙' : '打開草稿紙'}</button></p>` : ''}
       </div>
@@ -8977,43 +9295,45 @@ function vResult() {
     <div class="card score">
       <div class="ring" style="--p:${p}"><b>${p}<small> 分</small></b></div>
       <div><div class="say"><div class="mascot sm">${mascotOf(S.kid)}</div><div class="bubble hand" style="font-size:22px">${msg}</div></div>
-        <div class="figs"><div><b>${Q.ok} / ${n}</b><span>答對題數</span></div><div><b>${p}%</b><span>答對率</span></div><div><b>${mmss(Q.secs)}</b><span>花費時間</span></div><div><b>${STAR}+${Q.stars}</b><span>獲得星星</span></div></div></div>
+        <div class="figs"><div><b>${Q.ok} / ${n}</b><span>答對題數</span></div><div><b>${p}%</b><span>答對率</span></div><div><b>${mmss(Q.secs)}</b><span>花費時間</span></div><div><b>${STAR}+${Q.stars}</b><span>獲得星星</span></div></div>${Q.fix ? `<p style="margin:10px 0 0">得分算第一次的答案。另外有 <b>${Q.fix}</b> 題看提示後自己訂正好了，很棒！</p>` : ''}</div>
     </div>
+    ${Q.got ? `<div class="card towncard" style="grid-template-columns:minmax(0,1fr) auto"><div class="row"><b class="hand" style="font-size:22px">拿到蓋小鎮的材料</b>${gotHtml(Q.subj, Q.got)}${Q.fl ? gotHtml('fl', Q.fl) : ''}</div><button class="btn pri" data-a="town">去小鎮</button></div>` : ''}
     ${(() => { const ks = [...new Set(Q.items.filter(it => !it.ok).map(it => { const q = rq(it); return q.subj + '|' + q.skill; }))].filter(k => noteOf(...k.split('|'))); return ks.length ? `<h2 style="margin:24px 0 4px">錯題的課本重點</h2><p class="hint">把錯的觀念再讀一次，點「朗讀」聽一聽。</p>${ks.map(k => noteHtml(...k.split('|'))).join('')}` : ''; })()}
     ${Q.reward ? (() => { const R = Q.reward, K2 = KIDS[S.kid]; return `<div class="reward ${R.pass ? '' : 'no'}"><div class="mascot sm">${mascotOf(S.kid)}</div><div style="flex:1 1 260px">
       <b class="hand" style="font-size:24px">${R.pass ? (isWrongSheet(Q.sheet.n) ? '錯題卷過關，錯過的題型都練回來了！' : `第 ${Q.sheet.n} 張複習卷過關！`) : `還差一點點，${PASS} 分以上才算過關，再挑戰一次！`}</b>
       ${R.gain ? `<p style="margin:6px 0 0;font-size:19px">升到 <b>${LVNAME[R.lv1]}</b>！得到 <span class="snk">${SNACK} ${R.gain}</span> 個零食，快去請${K2.teacher}吃！</p>` : R.pass && R.lv1 < MAX_LV ? `<p style="margin:6px 0 0">再過關 ${(R.lv1 + 1) * PER_LV - passedIn(Q.subj, Q.book)} 張就升級。</p>` : ''}</div>
       ${R.gain ? '<button class="btn pri" data-a="closet">去衣櫥換裝</button>' : ''}</div>`; })() : ''}
     <h2 style="margin:24px 0 4px">逐題檢討</h2>
-    ${Q.items.map((it, i) => { const q = rq(it); return `<div class="item ${it.ok ? '' : 'bad'}">
-      <h3><span class="mark ${it.ok ? 'ok' : 'bad'}">${it.ok ? '對' : '錯'}</span><span>${i + 1}. ${lvTag(q)}${extTag(q)} ${esc(q.q)}${it.pts ? `<span class="pts" style="color:var(--mute)">（${it.pts} 分）</span>` : ''}</span></h3>
-      <p>你的答案：<b>${esc(ansText(q, it.a))}</b>${it.ok ? '' : `　正確答案：<b style="color:var(--ok)">${esc(rightText(q))}</b>`}</p>
+    ${Q.items.map((it, i) => { const q = rq(it); return `<div class="item ${it.ok ? '' : it.r ? 'fixd' : 'bad'}">
+      <h3><span class="mark ${it.ok ? 'ok' : it.r ? 'fix' : 'bad'}">${it.ok ? '對' : it.r ? '訂' : '錯'}</span><span>${i + 1}. ${lvTag(q)}${extTag(q)} ${esc(q.q)}${it.pts ? `<span class="pts" style="color:var(--mute)">（${it.pts} 分）</span>` : ''}</span></h3>
+      <p>${it.a1 !== undefined ? '第一次的答案' : '你的答案'}：<b>${esc(ansText(q, it.a1 !== undefined ? it.a1 : it.a))}</b>${it.r ? '　看提示後訂正好了' : ''}${it.ok ? '' : `　正確答案：<b style="color:var(--ok)">${esc(rightText(q))}</b>`}</p>
       ${it.hint ? '<p class="hint" style="margin:0">作答時看過動畫教學</p>' : ''}${it.ok && (Q.kind === 'ext' || (Q.kind === 'paper' && !Q.sheet)) ? `<div class="navrow"><button class="btn" data-a="anim" data-v="${i}">看動畫教學</button></div>` : ''}
-      ${it.ok ? '' : `${missHtml(q, it.a)}<p class="ex">${esc(q.explain || '')}</p>
+      ${it.ok ? '' : `${missHtml(q, it.a1 !== undefined ? it.a1 : it.a)}<p class="ex">${esc(q.explain || '')}</p>
       <div class="navrow"><button class="btn pri" data-a="anim" data-v="${i}">看動畫教學</button><button class="btn" data-a="sim" data-v="${esc(q.subj + ':' + q.skill)}">再練一題相似題</button>
-      ${q.type === 'open' || q.txt ? `<button class="btn" data-a="fix" data-v="${i}">家長改判：算答對</button>` : ''}</div>`}
+      ${!it.r && (q.type === 'open' || q.txt) ? `<button class="btn" data-a="fix" data-v="${i}">家長改判：算答對</button>` : ''}</div>`}
     </div>`; }).join('')}
-    <div class="navrow"><button class="btn pri" data-a="wb">打開錯題本</button><button class="btn" data-a="again">同樣範圍再考一次</button><button class="btn" data-a="home">回首頁</button></div>
+    <div class="navrow"><button class="btn pri" data-a="wb">去小苗園</button><button class="btn" data-a="again">同樣範圍再考一次</button><button class="btn" data-a="home">回首頁</button></div>
   </div></main>`;
 }
 function vPrac() {
   const P = S.prac, it = P.it, q = rq(it), w = me().wb[P.key] || { streak: 0 }, K = KIDS[S.kid], R = P.res;
   const has = filled(it.a);
   return `<main><div class="wrap">
-    <div class="qbar"><span class="t hand" style="font-size:24px">相似題加強</span><span class="pill">${esc(skillName(q))}</span>
+    <div class="qbar"><span class="t hand" style="font-size:24px">${w.done ? '幫花苞澆水' : '幫小苗澆水'}・相似題加強</span><span class="pill">${esc(skillName(q))}</span>
       <span class="pill">連續答對 <span class="streak">${[0, 1].map(i => `<i class="${w.streak > i ? 'on' : ''}"></i>`).join('')}</span> ${Math.min(w.streak, 2)} / 2</span></div>
     <div class="qgrid ${S.mode === 'pen' || S.padOn ? '' : 'one'}">
       <div class="card">
         <div class="row"><span class="pill">${typeName(q)}</span>${lvTag(q)}${extTag(q)}<button class="btn" data-a="read" style="margin-left:auto;min-height:44px">唸題目</button></div>
         <p class="qtext">${esc(q.q)}</p>${figHtml(q)}
         ${answerArea(q, it, !!R, S.mode)}
-        ${R ? `<div class="feedback ${R.ok ? 'ok' : 'bad'}"><div class="mascot sm">${mascotOf(S.kid)}</div><div>
-            <b class="hand" style="font-size:24px">${R.mastered ? '連續答對兩次，這個題型「已掌握」！' : R.ok ? '答對了！' : '這題還要再想想。'}</b>
-            ${R.gained ? `<p style="margin:4px 0">${STAR} +${R.gained}${R.mastered ? '，還得到一枚徽章！' : ''}</p>` : ''}
-            ${R.ok ? '' : `<p style="margin:4px 0">正確答案：<b>${esc(rightText(q))}</b></p>${missHtml(q, it.a)}`}
-            <p style="margin:4px 0">${esc(q.explain || '')}</p></div></div>${R.ok ? '' : noteHtml(q.subj, q.skill)}
-          <div class="navrow">${R.mastered ? '' : '<button class="btn pri" data-a="sim" data-v="' + esc(P.key) + '">再練一題相似題</button>'}<button class="btn" data-a="animq">看動畫教學</button><span class="sp"></span>${P.from === 'result' ? '<button class="btn" data-a="back">回成績單</button>' : ''}<button class="btn" data-a="wb">回錯題本</button></div>`
-        : `<div class="navrow"><button class="btn pri" data-a="psubmit" ${has ? '' : 'disabled'} id="psub">送出答案</button><button class="btn" data-a="animq">先看動畫教學</button>
+        ${tipHtml(it, q, false)}
+        ${R ? `<div class="feedback ${R.ok || R.fix ? 'ok' : 'bad'}"><div class="mascot sm">${mascotOf(S.kid)}</div><div>
+            <b class="hand" style="font-size:24px">${R.bloom ? '開花了！這朵花會種在你的小鎮。' : R.mastered ? '連續答對兩次，這個題型「已掌握」！' : R.fix ? '看提示後答對了！再練一題，小苗就會長高。' : R.ok ? '答對了！' : '這題還要再想想。'}</b>
+            ${R.gained ? `<p style="margin:4px 0">${STAR} +${R.gained}${R.mastered ? '，還得到一枚徽章！' : ''}　${R.got ? gotHtml(q.subj, R.got) : ''}${R.bloom ? ' ' + gotHtml('fl', 1) : ''}</p>` : ''}${R.mastered ? '<p style="margin:4px 0"><b>長出花苞了，明天再來澆水就會開花。</b></p>' : R.wait ? '<p style="margin:4px 0">花苞明天才會開花，明天再來澆水喔。</p>' : ''}
+            ${R.ok || R.fix ? '' : `<p style="margin:4px 0">正確答案：<b>${esc(rightText(q))}</b></p>${missHtml(q, it.a)}`}
+            <p style="margin:4px 0">${esc(q.explain || '')}</p></div></div>${R.ok || R.fix ? '' : noteHtml(q.subj, q.skill)}
+          <div class="navrow">${R.mastered || R.bloom || R.wait ? (R.bloom ? '<button class="btn pri" data-a="town">去小鎮看花</button>' : '') : '<button class="btn pri" data-a="sim" data-v="' + esc(P.key) + '">再練一題相似題</button>'}<button class="btn" data-a="animq">看動畫教學</button><span class="sp"></span>${P.from === 'result' ? '<button class="btn" data-a="back">回成績單</button>' : ''}<button class="btn" data-a="wb">回小苗園</button></div>`
+        : `<div class="navrow"><button class="btn pri" data-a="psubmit" ${has && !sameAns(it) ? '' : 'disabled'} id="psub">${it.tip ? '再試一次' : '送出答案'}</button><button class="btn" data-a="animq">先看動畫教學</button>
             ${S.mode === 'key' ? `<button class="btn" data-a="padtoggle">${S.padOn ? '收起草稿紙' : '打開草稿紙'}</button>` : ''}</div>`}
       </div>
       ${S.mode === 'pen' || S.padOn ? padBox() : ''}
@@ -9021,18 +9341,21 @@ function vPrac() {
   </div></main>`;
 }
 function vWB() {
-  const K = KIDS[S.kid], all = Object.entries(me().wb).sort((a, b) => (a[1].done - b[1].done) || (b[1].at || 0) - (a[1].at || 0));
-  const todo = all.filter(([, w]) => !w.done), done = all.filter(([, w]) => w.done);
-  const card = ([key, w]) => { const sk = (BANK[w.subj] && BANK[w.subj].skills[w.skill]) || {}; return `<div class="item">
-      <div class="row"><span class="pill">${SUBJ[w.subj]}</span><span class="pill">${bookName(w.book || 'hanlin-5a')}</span></div>
-      <h3 class="hand" style="font-size:22px;margin-top:8px">${esc(sk.name || w.skill)}</h3>
-      <p>錯過 ${w.miss} 次・連續答對 <span class="streak">${[0, 1].map(i => `<i class="${w.streak > i ? 'on' : ''}"></i>`).join('')}</span></p>
-      <div class="navrow"><button class="btn pri" data-a="sim" data-v="${esc(key)}">練相似題</button><button class="btn" data-a="animsk" data-v="${esc(key)}">看動畫教學</button>${noteOf(w.subj, w.skill) ? `<button class="btn" data-a="notesk" data-v="${esc(key)}">課本重點</button>` : ''}</div></div>`; };
+  const all = Object.entries(me().wb).filter(([, w]) => BANK[w.subj]), nm = w => esc((BANK[w.subj].skills[w.skill] || {}).name || w.skill);
+  const rank = w => canBloom(w) ? 0 : w.done ? 9 : 2 - stageOf(w);
+  const grow = all.filter(([, w]) => stageOf(w) < 3).sort((a, b) => rank(a[1]) - rank(b[1]) || (b[1].at || 0) - (a[1].at || 0)), fl = all.filter(([, w]) => stageOf(w) === 3), todo = gardenTodo(), wait = grow.filter(([, w]) => w.done && !canBloom(w)).length;
+  const plot = ([key, w]) => { const st = stageOf(w), rd = canBloom(w); return `<div class="plot ${rd ? 'ready' : ''}"><div class="pic">${ART.plant(st, w.subj)}</div><div class="in">
+      <div class="row"><span class="pill">${SUBJ[w.subj]}</span><span class="pill">${bookName(w.book || 'hanlin-5a')}</span></div><h3>${nm(w)}</h3>
+      <p>${rd ? '<b>花苞準備好了，再答對一次就開花！</b>' : w.done ? '長出花苞了，明天再來澆水。' : `${STAGE[st]}，再連續答對 ${2 - Math.min(w.streak, 1)} 次就長出花苞。`}</p><p class="hint" style="margin:0">錯過 ${w.miss} 次・連續答對 <span class="streak">${[0, 1].map(i => `<i class="${w.streak > i ? 'on' : ''}"></i>`).join('')}</span></p>
+      <div class="navrow"><button class="btn ${w.done && !rd ? '' : 'pri'}" data-a="sim" data-v="${esc(key)}">${w.done && !rd ? '再練一題' : '澆水（練相似題）'}</button><button class="btn" data-a="animsk" data-v="${esc(key)}">動畫教學</button>${noteOf(w.subj, w.skill) ? `<button class="btn" data-a="notesk" data-v="${esc(key)}">課本重點</button>` : ''}</div></div></div>`; };
+  const talk = todo ? `今天有 ${todo} 株小苗可以澆水。同一種題型連續答對 2 次就長出花苞，隔天再答對一次就開花。` : wait ? '今天的小苗都照顧好了，花苞明天再來澆水就會開花！' : fl.length ? '每一株小苗都開花了，太棒了！' : `${esc(S.kid)} 的小苗園還是空的。做題目時答錯的題型，會變成一株小苗，練會了就開花。`;
   return `<main><div class="wrap">
-    <div class="say" style="margin-bottom:16px"><div class="mascot sm">${mascotOf(S.kid)}</div><div class="bubble hand" style="font-size:22px">${todo.length ? `${esc(S.kid)} 的錯題本有 ${todo.length} 種題型要加強。同一種題型連續答對 2 次，就會變成「已掌握」。` : `${esc(S.kid)} 的錯題本目前是空的，太棒了！`}</div></div>
-    ${todo.length ? `<h2>加強中</h2><div class="wbgrid">${todo.map(card).join('')}</div>` : ''}
-    <h2 style="margin-top:24px">我的徽章</h2>
-    ${done.length ? `<div class="badges" style="margin-top:12px">${done.map(([, w]) => { const sk = (BANK[w.subj] && BANK[w.subj].skills[w.skill]) || {}; return `<div class="badge"><div class="medal">${STAR}</div><b>${esc(sk.name || w.skill)}</b><span>已掌握</span></div>`; }).join('')}</div>` : '<p class="hint">把錯題練到已掌握，就會得到徽章。</p>'}
+    <h1 style="margin-bottom:12px">${esc(S.kid)} 的小苗園</h1>
+    <div class="say" style="margin-bottom:16px"><div class="mascot sm">${mascotOf(S.kid)}</div><div class="bubble hand" style="font-size:22px">${talk}</div></div>
+    ${grow.length ? `<h2 style="margin-bottom:12px">我的錯題小苗（${grow.length} 株）</h2><div class="plots">${grow.map(plot).join('')}</div>` : ''}
+    <h2 style="margin-top:28px">我的花園（${fl.length} 朵）</h2>
+    ${fl.length ? `<div class="flowers">${fl.map(([, w]) => `<div>${ART.plant(3, w.subj)}<b>${nm(w)}</b></div>`).join('')}</div><p class="hint">這些花也種在你的小鎮裡。開花的題型如果又答錯，會變回小苗，再照顧一次就好。</p>` : '<p class="hint">小苗開花後會住在這裡，也會種到你的小鎮。</p>'}
+    <div class="navrow"><button class="btn pri" data-a="town">去小鎮</button><button class="btn" data-a="home">回首頁</button></div>
   </div></main>`;
 }
 function vAnim() {
@@ -9098,9 +9421,9 @@ function logName(e) {
 /* now＝得分（家長改判過的算進來）；after＝訂正後：錯的題型後來連續答對 2 次「已掌握」，就把那一題的分數補回來 */
 const learned = (rec, e, x) => { const w = rec.wb[x.sk]; return !!(w && w.done && (w.t || 0) >= e.t); };
 function scoreOf(rec, e) {
-  const bad = e.its.filter(x => x.w && !x.f), fx = e.its.filter(x => x.w && x.f), good = bad.filter(x => learned(rec, e, x));
+  const bad = e.its.filter(x => x.w && !x.f), fx = e.its.filter(x => x.w && x.f), hinted = bad.filter(x => x.r), good = bad.filter(x => x.r || learned(rec, e, x));
   const up = xs => e.its.some(x => x.p) ? e.sc + xs.reduce((a, x) => a + (x.p || 0), 0) : Math.round((e.ok + xs.length) / e.n * 100);
-  return { bad: bad.length, fixed: fx.length, learned: good.length, first: e.sc, now: fx.length ? up(fx) : e.sc, after: up(fx.concat(good)) };
+  return { bad: bad.length, fixed: fx.length, learned: good.length, hinted: hinted.length, first: e.sc, now: fx.length ? up(fx) : e.sc, after: up(fx.concat(good)) };
 }
 const recLog = (rec, sj) => (rec.log || []).filter(e => !sj || e.sj === sj).slice().reverse();
 function weekOf(rec) { const L = recLog(rec).filter(e => dayOf(Date.now()) - dayOf(e.t) < 7), P = L.filter(e => e.kd !== 'prac'); return { n: P.length, avg: P.length ? Math.round(P.reduce((a, e) => a + scoreOf(rec, e).now, 0) / P.length) : null }; }
@@ -9140,17 +9463,17 @@ function recList(rec, sj) {
   return L.slice(0, S.pmax).map(e => {
     const c = scoreOf(rec, e), open = S.popen === e.id, pr = e.kd === 'prac';
     return `<div class="card"><div class="recrow"><div><p class="hint">${dateText(e.t)}${e.sec ? '・花了 ' + mmss(e.sec) : ''}</p><h3>${e.bk ? bookName(e.bk) : ''}${SUBJ[e.sj]}　${esc(logName(e))}</h3>
-        <p>答對 ${e.ok + c.fixed} / ${e.n} 題${c.bad ? `，錯 ${c.bad} 題${c.learned ? `（其中 ${c.learned} 題的題型後來練會了）` : ''}` : '，沒有錯題'}</p></div>
+        <p>答對 ${e.ok + c.fixed} / ${e.n} 題${c.bad ? `，錯 ${c.bad} 題${c.learned ? `（${[c.hinted ? `${c.hinted} 題看提示後自己訂正` : '', c.learned - c.hinted ? `${c.learned - c.hinted} 題的題型後來練會了` : ''].filter(Boolean).join('，')}）` : ''}` : '，沒有錯題'}</p></div>
       ${pr ? '' : `<div class="rs">${c.now} 分${c.fixed ? `<small>原本 ${c.first} 分，家長改判 ${c.fixed} 題</small>` : ''}${c.learned ? `<small class="up">訂正後 ${c.after} 分</small>` : ''}</div>`}</div>
       <div class="navrow"><button class="btn ${open ? '' : 'pri'}" data-a="popen" data-v="${e.id}" aria-expanded="${open}">${open ? '收起來' : c.bad || c.fixed ? '看錯題' : '看題目'}</button></div>
       ${open ? recDetail(rec, e, c) : ''}</div>`; }).join('') + (L.length > S.pmax ? `<div class="navrow" style="justify-content:center"><button class="btn" data-a="pmore">看更早的紀錄（還有 ${L.length - S.pmax} 筆）</button></div>` : '') +
-    '<p class="hint">「訂正後」：錯的題型後來練相似題連續答對 2 次，就把那一題的分數補回來。還沒交卷的不會出現在這裡。</p>';
+    '<p class="hint">「訂正後」：看提示後自己答對，或錯的題型後來練相似題連續答對 2 次，就把那一題的分數補回來。得分只算第一次的答案。還沒交卷的不會出現在這裡。</p>';
 }
 function recDetail(rec, e, c) {
   const any = c.bad + c.fixed > 0, all = S.pall || !any, list = e.its.map((x, i) => [x, i]).filter(([x]) => all || x.w);
   return `<div class="recdet">${any && e.its.length > c.bad + c.fixed ? `<div class="seg" style="margin:10px 0"><button data-a="pall" data-v="" aria-pressed="${!all}">只看錯題</button><button data-a="pall" data-v="1" aria-pressed="${all}">全部題目</button></div>` : ''}${list.map(([x, i]) => {
     let q = null; try { q = rq(x); } catch (err) {}
-    const ok = !x.w || x.f, st = !x.w ? '' : x.f ? '<span class="pill">家長改判：算對</span>' : learned(rec, e, x) ? '<span class="pill">後來練會了</span>' : '<span class="pill">還要加強</span>';
+    const ok = !x.w || x.f, st = !x.w ? '' : x.f ? '<span class="pill">家長改判：算對</span>' : x.r ? '<span class="pill">看提示後答對</span>' : learned(rec, e, x) ? '<span class="pill">後來練會了</span>' : '<span class="pill">還要加強</span>';
     if (!q || qHash(q) !== x.h) { const [s, sk] = (x.sk || x.g || '').split(':'); return `<div class="item ${ok ? '' : 'bad'}"><h3><span class="mark ${ok ? 'ok' : 'bad'}">${ok ? '對' : '錯'}</span><span>${i + 1}. ${esc(((BANK[s] || EMPTY).skills[sk] || {}).name || '題目')}</span></h3><p>這一題的題庫後來更新過，看不到當時的題目。${st}</p></div>`; }
     return `<div class="item ${ok ? '' : 'bad'}"><h3><span class="mark ${ok ? 'ok' : 'bad'}">${ok ? '對' : '錯'}</span><span>${i + 1}. ${lvTag(q)} ${esc(q.q)}${x.p ? `<span class="pts" style="color:var(--mute)">（${x.p} 分）</span>` : ''}</span></h3>${figHtml(q)}
       <p>${esc(S.pk)} 的答案：<b>${esc(ansText(q, x.a ?? null))}</b>${x.w ? `　正確答案：<b style="color:var(--ok)">${esc(rightText(q))}</b>` : ''}</p>
@@ -9214,7 +9537,7 @@ function render() {
   document.body.dataset.kid = PIN && KIDS[PIN.who] ? PIN.who : S.kid || 'Mika';
   let h = header();
   if (!S.kid) h += S.parent ? vParent() : vWho();
-  else h += ({ home: vHome, quiz: vQuiz, paper: vPaper, result: vResult, prac: vPrac, wb: vWB, closet: vCloset }[S.view] || vHome)();
+  else h += ({ home: vHome, quiz: vQuiz, paper: vPaper, result: vResult, prac: vPrac, wb: vWB, closet: vCloset, town: vTown }[S.view] || vHome)();
   maybeTeach();
   if (PIN) h += vPin();
   else if (S.anim) h += vAnim();
@@ -9223,6 +9546,7 @@ function render() {
   else if (S.settings && S.kid) h += vSettings();
   else if (S.tlist && S.kid && S.view === 'home') h += vTopics();
   else if (S.feed && S.kid) h += vFeed();
+  else if (S.lot && S.kid && S.view === 'town') h += vLot();
   const oldPad = $('#pad');
   if (oldPad && PAD.key) { try { PAD.snaps[PAD.key] = oldPad.toDataURL(); } catch (e) {} }
   $('#app').innerHTML = h;
@@ -9274,7 +9598,14 @@ document.addEventListener('click', e => {
     case 'setclose': if (e.target !== t && t.classList.contains('ov')) return; S.settings = null; break;
     case 'who': if (S.parent) { parentOut(); break; } S.settings = null; S.whoMsg = ''; S.kid = null; S.tlist = null; S.view = 'home'; break;
     case 'home': S.today = termNow(); if (S.kid) S.view = 'home'; else S.pk = null; S.anim = null; break;
-    case 'wb': S.view = 'wb'; S.anim = null; break;
+    case 'wb': S.view = 'wb'; S.anim = null; S.lot = null; window.scrollTo(0, 0); break;
+    case 'town': S.view = 'town'; S.anim = null; S.lot = null; window.scrollTo(0, 0); break;
+    case 'lot': S.lot = { id: v }; break;
+    case 'lotx': if (e.target !== t && t.classList.contains('ov')) return; S.lot = null; break;
+    case 'tbuild': if (buildLot(v)) { render(); burst(12); return; } break;
+    case 'tsubj': S.lot = null; S.subj = v; S.grade = KIDS[S.kid].now; S.termPick = S.rangePick = null; S.ver = KIDS[S.kid][v][S.grade] || S.ver; S.view = 'home'; window.scrollTo(0, 0); break;
+    case 'qcheck': { const q = rq(it); if (!filled(it.a) || it.ck || sameAns(it)) return; const r = tryItem(it, q); if (r === 'tip' && q.type === 'choice') it.a = null; S.quiz.confirm = false; render(); if (r === 'ok') burst(5); return; }
+    case 'tipdemo': it.hint = true; openAnim(demoOf(it)); return;
     case 'closet': S.view = 'closet'; S.anim = null; window.scrollTo(0, 0); break;
     case 'sheet': { const [u, n] = v.split('|'); if (!sheetOpen(S.subj, u, +n)) break; startSheet(u, +n); window.scrollTo(0, 0); break; }
     case 'buy': buyItem(v); break;
@@ -9299,7 +9630,7 @@ document.addEventListener('click', e => {
     case 'exam': startExam(v); window.scrollTo(0, 0); break;
     case 'ppick': { const [i, oi] = v.split(':').map(Number); S.quiz.items[i].a = oi; S.quiz.confirm = false; break; }
     case 'padov': S.padOv = !S.padOv; break;
-    case 'pick': if (it) it.a = +v; if (S.view === 'quiz') S.quiz.confirm = false; break;
+    case 'pick': if (it && !it.ck) it.a = +v; if (S.view === 'quiz') S.quiz.confirm = false; break;
     case 'go': S.quiz.i = +v; break;
     case 'prev': S.quiz.i--; break;
     case 'next': S.quiz.i++; break;
@@ -9325,7 +9656,7 @@ document.addEventListener('click', e => {
     case 'sim': newPrac(v, S.view === 'result' ? 'result' : S.view === 'prac' ? undefined : 'wb'); window.scrollTo(0, 0); break;
     case 'psubmit': submitPrac(); return;
     case 'back': S.view = 'result'; break;
-    case 'fix': { const x = S.quiz.items[+v]; if (x.ok) return; x.ok = true; S.quiz.ok++; S.quiz.stars++; fixLog(S.quiz.lid, +v); S.quiz.score = S.quiz.kind === 'paper' ? S.quiz.score + x.pts : Math.round(S.quiz.ok / S.quiz.items.length * 100); me().stars++; const q = rq(x), key = q.subj + ':' + q.skill, w = me().wb[key]; if (w) { w.miss--; if (w.miss <= 0 && !w.done) delete me().wb[key]; } save(); break; }
+    case 'fix': { const x = S.quiz.items[+v]; if (x.ok) return; x.ok = true; S.quiz.ok++; S.quiz.stars++; fixLog(S.quiz.lid, +v); S.quiz.score = S.quiz.kind === 'paper' ? S.quiz.score + x.pts : Math.round(S.quiz.ok / S.quiz.items.length * 100); me().stars++; earn(S.quiz.subj, 2); S.quiz.got += 2; const q = rq(x), key = q.subj + ':' + q.skill, w = me().wb[key]; if (w) { w.miss--; if (w.miss <= 0 && !w.done) delete me().wb[key]; } save(); break; }
     case 'notesk': S.note = v; break;
     case 'closenote': S.note = null; try { speechSynthesis.cancel(); } catch (err) {} break;
     case 'npar': { const [k, i] = v.split('|'), [sj, sk] = k.split(':'); speakSegs(segsOf(noteOf(sj, sk).paras[+i])); return; }
@@ -9346,7 +9677,7 @@ function setAns(el) {
   const qr = el.dataset.q, i = +el.dataset.i;
   const it = qr === 'c' ? curItem() : S.quiz && S.quiz.items[+qr]; if (!it) return;
   if (i >= 0) { if (!Array.isArray(it.a)) it.a = []; it.a[i] = el.value; } else it.a = el.value;
-  const b = $('#psub'); if (b) b.disabled = !filled(it.a);
+  const b = $('#psub') || $('#qchk'); if (b) b.disabled = !filled(it.a) || sameAns(it);
   if (S.view === 'quiz') { const d = document.querySelectorAll('.dots button')[S.quiz.i]; if (d) d.classList.toggle('on', filled(it.a)); }
   try { window.claude?.hot?.snapshot?.(() => S); } catch (e) {}
 }
@@ -9359,7 +9690,7 @@ document.addEventListener('keydown', e => {
     else if (e.key === 'Escape') { PIN = null; render(); }
     return;
   }
-  if (e.key === 'Escape' && (S.anim || S.tlist || S.reset || S.settings)) { if (S.anim) S.anim = null; else S.tlist = S.reset = S.settings = null; render(); }
+  if (e.key === 'Escape' && (S.anim || S.tlist || S.reset || S.settings || S.lot)) { if (S.anim) S.anim = null; else S.tlist = S.reset = S.settings = S.lot = null; render(); }
   if (S.anim && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { const n = S.anim.i + (e.key === 'ArrowRight' ? 1 : -1); if (n >= 0 && n < S.anim.steps.length) { S.anim.i = n; render(); } }
 });
 
