@@ -65,6 +65,7 @@ main{padding:24px 0 60px}
 .seg{display:flex;flex-wrap:wrap;gap:8px}
 .seg button,.chip{min-height:48px;padding:0 18px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-size:18px}
 .seg button[aria-pressed=true]{border-color:var(--kid);background:var(--kid);color:#fff;font-weight:700}
+.seg button:disabled{opacity:.5;cursor:default}
 .seg small{font-size:13px;opacity:.85;margin-left:4px}
 .hint{color:var(--mute);font-size:15px;margin:8px 0 0}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
@@ -7835,6 +7836,17 @@ const KIDS = {
   Matt: { now: 5, mascot: 'owl', teacher: '貓頭鷹老師', math: { 3: 'hanlin', 4: 'hanlin', 5: 'hanlin' }, sci: { 3: 'kangxuan', 4: 'kangxuan', 5: 'hanlin' }, chi: { 3: 'kangxuan', 4: 'kangxuan', 5: 'kangxuan' }, soc: { 3: 'hanlin', 4: 'nani', 5: 'kangxuan' } },
   Mark: { now: 4, mascot: 'penguin', teacher: '企鵝老師', math: { 4: 'nani' }, soc: { 4: 'hanlin' }, chi: { 4: 'kangxuan' }, sci: { 4: 'kangxuan' } }
 };
+/* ================= 學期與期中考前後 =================
+   登入時照台灣日期推算：上學期 8/1～1/31，下學期 2/1～7/31。
+   midEnd = 還算「期中考前」的最後一天 [月, 日]；學校期中考日期不同時只要改這裡。
+   期中考前＝前半冊、期中考後＝後半冊（單元數除以二，單數時前半多一個單元，見 halfUnits） */
+const TERMS = { a: { name: '上學期', midEnd: [11, 7] }, b: { name: '下學期', midEnd: [4, 17] } };
+function termNow(t = Date.now()) {
+  const d = new Date(t + 8 * 3600e3), Y = d.getUTCFullYear(), m = d.getUTCMonth() + 1, day = d.getUTCDate(); // 用台灣時間，不受裝置時區影響
+  const term = m >= 8 || m === 1 ? 'a' : 'b', [mm, md] = TERMS[term].midEnd;
+  const ord = (mo, da) => (mo + 4) % 12 * 100 + da; // 從 8 月開始排，1 月才會排在 12 月後面
+  return { year: Y - 1911 - (m >= 8 ? 0 : 1), m, day, term, half: ord(m, day) <= ord(mm, md) ? 'mid' : 'final' };
+}
 const VER = { kangxuan: '康軒', hanlin: '翰林', nani: '南一' };
 const SUBJ = { chi: '國語', math: '數學', soc: '社會', sci: '自然' };
 const subjsOf = k => Object.keys(SUBJ).filter(s => KIDS[k][s]);
@@ -8218,8 +8230,13 @@ function syncText(k) {
 }
 
 /* ================= 狀態 ================= */
-const book = () => `${S.ver}-${S.grade}a`;
-const bookName = b => { const [v, g] = b.split('-'); return `${VER[v] || v}${GN[+g[0]]}上`; };
+/* 現在看的學期：自己選過的優先，不然照登入日期；那個學期還沒有題庫時，先用另一個學期 */
+const hasBook = b => unitsOf(S.subj, b).length > 0;
+const wantTerm = () => S.termPick || S.today.term;
+function termOf(ver) { const w = wantTerm(), o = w === 'a' ? 'b' : 'a', b = `${ver}-${S.grade}`; return !hasBook(b + w) && hasBook(b + o) ? o : w; }
+const bookOf = ver => `${ver}-${S.grade}${termOf(ver)}`;
+const book = () => bookOf(S.ver);
+const bookName = b => { const [v, g] = b.split('-'); return `${VER[v] || v}${GN[+g[0]]}${(TERMS[g[1]] || TERMS.a).name[0]}`; };
 const me = () => DB.kids[S.kid];
 const allowType = (q, mode) => mode === 'pen' || (q.type !== 'open' && !q.txt); // 按鍵模式不出要寫字的題目
 const isWord = q => q.type === 'word' || !!q.word;
@@ -8228,11 +8245,20 @@ const filled = a => Array.isArray(a) ? a.length > 0 && a.every(x => String(x ?? 
 const weight = q => (isWord(q) || q.type === 'open') ? 2 : q.tf ? 0.7 : 1;
 
 function setKid(k) {
+  S.today = termNow(); S.termPick = S.rangePick = null;
   S.lvl = 0; S.kid = k; DB.last = k; save();
   S.grade = KIDS[k].now; if (!KIDS[k][S.subj]) S.subj = KIDS[k].sci ? 'sci' : subjsOf(k)[0]; S.ver = KIDS[k][S.subj][S.grade] || 'hanlin';
   S.view = 'home';
 }
-function unitsOf(subj, b, pre = false) { return BANK[subj].units.filter(u => u.book === b && !!u.preview === pre); }
+/* 預習單元不分學期，上、下學期都看得到 */
+function unitsOf(subj, b, pre = false) { return BANK[subj].units.filter(u => !!u.preview === pre && (pre ? u.book.slice(0, -1) === b.slice(0, -1) : u.book === b)); }
+function halfUnits(us, range) { const h = Math.ceil(us.length / 2); return range === 'mid' ? us.slice(0, h) : range === 'final' ? us.slice(h) : us; }
+/* 複習卷和快速練習的範圍。只有「現在的年級、現在的學期」才自動分期中考前後，其他先出整冊；
+   擴充練習的單元（x 開頭）不是完整的一冊，不能對半分 */
+const canHalf = () => { const us = unitsOf(S.subj, book()); return us.length > 1 && !us.some(u => u.id[0] === 'x'); };
+const isNow = () => S.grade === KIDS[S.kid].now && book().endsWith(S.today.term);
+const rangeOf = () => !canHalf() ? 'all' : S.rangePick || (isNow() ? S.today.half : 'all');
+const scopeUnits = () => halfUnits(unitsOf(S.subj, book()), rangeOf());
 /* ext:true 是其他版本才有的題型，只放在擴充練習；總複習、快速練習、複習卷都不出 */
 function qsOf(subj, unitIds, mode) { return BANK[subj].questions.filter(q => !q.ext && unitIds.includes(q.unit) && allowType(q, mode)); }
 
@@ -8244,7 +8270,7 @@ const lvTag = q => q.lv ? `<span class="pill lv${q.lv}">${LVN[q.lv]}</span>` : '
 
 /* 學校用的版本（照 KIDS 的表；表上沒有的年級，用畫面上選的版本） */
 const schoolVer = () => (KIDS[S.kid][S.subj] || {})[S.grade] || S.ver;
-const schoolBook = () => `${schoolVer()}-${S.grade}a`;
+const schoolBook = () => bookOf(schoolVer());
 /* 擴充練習：同一科、同一年級，學校「沒有用」的版本；加上本冊單元裡標 ext:true 的其他版本題型 */
 const unitOf = q => UIDX[q.subj + ':' + (q.unit || SKU[q.subj + ':' + q.skill])] || {};
 const extFromOf = q => q.extFrom || bookName(unitOf(q).book || book());
@@ -8252,7 +8278,7 @@ const extVers = q => { const u = unitOf(q); return u.book && u.book !== schoolBo
 function extQs(ver = 'all', mode = S.mode) {
   const sb = schoolBook();
   return BANK[S.subj].questions.filter(q => {
-    const u = unitOf(q); if (u.preview || !u.book || u.book.split('-')[1] !== S.grade + 'a' || !allowType(q, mode)) return false;
+    const u = unitOf(q); if (u.preview || !u.book || u.book.split('-')[1] !== sb.split('-')[1] || !allowType(q, mode)) return false;
     if (u.book === sb ? !q.ext : q.ext && extVers(q).every(v => v === schoolVer())) return false;
     return ver === 'all' || extVers(q).includes(ver);
   });
@@ -8330,7 +8356,7 @@ function stepsOf(q) {
 
 /* ================= 測驗流程 ================= */
 function startQuiz(kind, uid) {
-  const b = book(), us = unitsOf(S.subj, b, kind === 'preview').map(u => u.id);
+  const b = book(), us = (kind === 'preview' ? unitsOf(S.subj, b, true) : scopeUnits()).map(u => u.id);
   const ids = uid ? [uid] : kind === 'preview' ? us : us.filter(id => S.sel[id] !== false);
   const lvl = kind === 'unit' ? S.lvl : 0, all = byLvl(qsOf(S.subj, ids, S.mode), lvl), n = 8;
   const pool = all.some(q => q.teachOnce) ? pickLesson(all) : shuffle(pickDiverse(all, n));
@@ -8374,10 +8400,7 @@ function markSeen(items) {
   save();
 }
 const RANGE = { mid: '期中考', final: '期末考', all: '總複習' };
-function examUnits(range) {
-  const us = unitsOf(S.subj, schoolBook()), h = Math.ceil(us.length / 2);
-  return range === 'mid' ? us.slice(0, h) : range === 'final' ? us.slice(h) : us;
-}
+const examUnits = range => halfUnits(unitsOf(S.subj, schoolBook()), range);
 function startExam(range) {
   const pick = examUnits(range), all = byLvl(qsOf(S.subj, pick.map(u => u.id), S.mode));
   const secs = [[q => q.type === 'choice', 12], [q => q.type === 'fill' && !isWord(q), 8], [q => isWord(q) && q.type !== 'choice', 4], [q => q.type === 'open', 3]];
@@ -8693,7 +8716,7 @@ function extCard() {
   const btn = (v, name, n) => `<button class="big exp" data-a="ext" data-v="${v}">${name}<small>${n} 題可出</small></button>`;
   return `<div class="card" style="margin-top:18px"><p class="lab">擴充練習：其他版本的題目（一次 ${EXT_N} 題）</p>
     ${all.length ? `<div class="vers">${vs.length > 1 ? btn('all', '混合練習', all.length) : ''}${vs.map(v => btn(v, VER[v] + '版', extQs(v).length)).join('')}</div>
-    <p class="hint">學校用${sv}版，這裡放其他出版社同年級的題目，可以多學一點。不算等級，也不會出現在總複習。</p>
+    <p class="hint">學校用${sv}版，這裡放其他出版社同年級的題目，可以多學一點。不分期中考前後、不算等級，也不會出現在總複習。</p>
     <button class="btn" style="margin-top:10px" data-a="tlist" data-v="ext">看動畫教學</button>` : `<p class="hint" style="margin:0">${GN[S.grade]}年級${SUBJ[S.subj]}的其他版本題目還在準備中。</p>`}</div>`;
 }
 /* 動畫教學清單：依單元列出題型，點了就看動畫 */
@@ -8716,15 +8739,26 @@ function demoOf(it) {
   for (let i = 0; i < 8; i++) { const d = rq({ g: it.g, seed: seed() }); if (d.q !== q.q || JSON.stringify(d.ans) !== JSON.stringify(q.ans)) return Object.assign({}, d, { demo: true }); }
   return Object.assign({}, q, { demo: true });
 }
+/* 出題範圍：登入時自動選好學期和期中考前後，也可以自己改 */
+const RNAME = { mid: '期中考前', final: '期中考後', all: '整冊' }, RPART = { mid: '前半冊', final: '後半冊', all: '全部單元' };
+function scopeCard() {
+  const D = S.today, b = book(), t = b.slice(-1), all = unitsOf(S.subj, b), r = rangeOf(), now = isNow(), has = x => hasBook(`${S.ver}-${S.grade}${x}`);
+  const why = `今天是 ${D.m} 月 ${D.day} 日，${D.year} 學年度${TERMS[D.term].name}、${RNAME[D.half]}。`;
+  const msg = !has(wantTerm()) ? `${TERMS[wantTerm()].name}的題庫還在準備中，先複習${TERMS[t].name}。` : S.termPick || S.rangePick ? `現在照你選的出題：${TERMS[t].name}${RPART[r]}。` : now && r !== 'all' ? `已經自動選好${RPART[r]}的單元。` : `先出${RPART.all}。`;
+  return `<div class="card"><p class="lab">出題範圍</p><p style="margin:0 0 12px">${why}${msg}</p>
+    <div class="seg">${Object.keys(TERMS).map(x => `<button data-a="term" data-v="${x}" aria-pressed="${t === x}" ${has(x) ? '' : 'disabled'}>${TERMS[x].name}<small>${has(x) ? (x === D.term ? '現在' : '') : '題庫準備中'}</small></button>`).join('')}</div>
+    ${canHalf() ? `<div class="seg" style="margin-top:10px">${Object.keys(RNAME).map(x => `<button data-a="range" data-v="${x}" aria-pressed="${r === x}">${RNAME[x]}<small>${x === 'all' ? '' : RPART[x] + '・'}${halfUnits(all, x).length} 單元${now && x === D.half ? '・現在' : ''}</small></button>`).join('')}</div>` : ''}
+    <p class="hint">下面的單元複習卷和快速練習，都照這個範圍出題。</p></div>`;
+}
 function vHome() {
-  const K = KIDS[S.kid], b = book(), us = unitsOf(S.subj, b);
-  const counts = us.map(u => qsOf(S.subj, [u.id], S.mode).length), lvs = [0, 1, 2, 3].map(l => byLvl(qsOf(S.subj, us.map(u => u.id), S.mode), l).length);
+  const K = KIDS[S.kid], b = book(), us = scopeUnits(), T = TERMS[b.slice(-1)].name;
+  const counts = us.map(u => qsOf(S.subj, [u.id], S.mode).length), lvs = [0, 1, 2, 3].map(l => byLvl(qsOf(S.subj, unitsOf(S.subj, b).map(u => u.id), S.mode), l).length);
   if (!lvs[S.lvl]) S.lvl = 0; // 其他版本的單元沒有分難度
   const cnt = us.map(u => byLvl(qsOf(S.subj, [u.id], S.mode)).length);
   const picked = us.filter((u, i) => cnt[i] && S.sel[u.id] !== false);
   const mapped = K[S.subj][S.grade];
   return `<section class="hero"><div class="wrap">
-    <div><h1>${esc(S.kid)}，今天複習什麼？</h1><p>${K.teacher}陪你：${GN[S.grade]}年級${SUBJ[S.subj]}・${VER[S.ver]}版・上學期</p></div>
+    <div><h1>${esc(S.kid)}，今天複習什麼？</h1><p>${K.teacher}陪你：${GN[S.grade]}年級${SUBJ[S.subj]}・${VER[S.ver]}版・${T}</p></div>
     <div class="mascot">${mascotOf(S.kid)}</div>
   </div></section>
   <main><div class="wrap">
@@ -8739,6 +8773,7 @@ function vHome() {
         <p class="hint">${S.mode === 'pen' ? (S.subj === 'chi' || S.subj === 'soc' ? '用 Apple Pencil 作答，會出要寫字的填充題和問答題（造句），旁邊有草稿紙。' : '用 Apple Pencil 作答，會出應用題與問答題，旁邊有草稿紙。') : (S.subj === 'chi' || S.subj === 'soc' ? '只出選擇題和數字填充題；要寫字的題目請用「iPad 手寫」。' : '只出選擇題和填充題，填充題用畫面上的數字鍵盤。')}</p></div>
     </div>
     ${us.length && counts.some(c => c) ? `
+    ${scopeCard()}
     ${lvCard()}
     ${sheetsCard(us, counts)}
     ${lvs[1] + lvs[3] ? `<div class="card"><p class="lab">選難度（快速練習和總複習會照這個難度出題）</p><div class="seg">${LVN.map((n, l) => `<button data-a="lvl" data-v="${l}" aria-pressed="${S.lvl === l}" ${lvs[l] ? '' : 'disabled'}>${n}</button>`).join('')}</div>
@@ -8749,7 +8784,7 @@ function vHome() {
     <div class="modes">
       <button class="big" data-a="start" data-v="unit" ${picked.length ? '' : 'disabled'}>快速練習 8 題${S.lvl ? '・' + LVN[S.lvl] : ''}<small>勾選的單元，每次優先出最近沒練過的題型（不算等級）</small></button>
       <div class="card" style="margin:0"><p class="lab">總複習：大考考卷＋答案卡（學校用的${VER[schoolVer()]}版）</p><div class="seg">
-        ${['mid', 'final', 'all'].map(r => { const n = byLvl(qsOf(S.subj, examUnits(r).map(u => u.id), S.mode)).length; return `<button class="big alt" style="min-height:64px;font-size:19px;flex:1 1 140px" data-a="exam" data-v="${r}" ${n ? '' : 'disabled'}>${RANGE[r]}<small>${r === 'mid' ? '前半冊' : r === 'final' ? '後半冊' : '整冊'}・${n ? n + ' 題可出' : '題庫準備中'}</small></button>`; }).join('')}
+        ${['mid', 'final', 'all'].map(r => { const n = byLvl(qsOf(S.subj, examUnits(r).map(u => u.id), S.mode)).length; return `<button class="big alt" style="min-height:64px;font-size:19px;flex:1 1 140px" data-a="exam" data-v="${r}" ${n ? '' : 'disabled'}>${RANGE[r]}<small>${r === 'all' ? '整冊' : RPART[r]}${S.grade === K.now && schoolBook().endsWith(S.today.term) && r === S.today.half ? '（現在）' : ''}・${n ? n + ' 題可出' : '題庫準備中'}</small></button>`; }).join('')}
       </div><p class="hint">期中考考前半冊、期末考考後半冊（學校範圍不同的話，選「總複習」考整冊）。</p><button class="btn" style="margin-top:10px" data-a="tlist" data-v="exam" ${qsOf(S.subj, examUnits('all').map(u => u.id), S.mode).length ? '' : 'disabled'}>看動畫教學</button></div>
     </div>
     ${(() => { const pu = unitsOf(S.subj, b, true).filter(u => qsOf(S.subj, [u.id], S.mode).length); if (!pu.length) return '';
@@ -8757,9 +8792,9 @@ function vHome() {
       return `<div class="card empty" style="margin-top:18px"><div class="mascot sm">${mascotOf(S.kid)}</div><div style="flex:1"><h3>${lesson ? '國一預習：' + ({ chi: '國文', sci: '生物', soc: '社會' }[S.subj] || SUBJ[S.subj]) : esc(pu.map(u => u.name).join('、'))}</h3><p class="hint" style="margin:4px 0 10px">${lesson ? '一次最多學 4 個觀念，先看動畫教學，再各練 2 題。下次會接著學後面的觀念。' : '先看動畫學新觀念，再自己試試看。'}不算在期中、期末考範圍裡。</p>
       ${lesson ? `<div class="navrow" style="flex-direction:column;align-items:stretch">${pu.map(u => { const sks = [...new Set(qsOf(S.subj, [u.id], S.mode).map(q => S.subj + ':' + q.skill))], d = sks.filter(k => (me().seen || {})[k]).length; return `<button class="btn pri" style="justify-content:space-between;text-align:left" data-a="start" data-v="preview:${esc(u.id)}">${esc(u.name.replace(/^.*?預習/, ''))}<small style="display:block;font-weight:500">學過 ${d} / ${sks.length} 個觀念</small></button>`; }).join('')}<button class="btn" data-a="tlist" data-v="pre">只看動畫教學</button></div>` : `<button class="btn pri" data-a="start" data-v="preview">開始預習</button>`}</div></div>`; })()}
 ` : `
-    <div class="card empty"><div class="mascot sm">${mascotOf(S.kid)}</div><div class="bubble">${GN[S.grade]}年級${SUBJ[S.subj]}（${VER[S.ver]}版）的題庫還在準備中。${SUBJ[S.subj] === '數學' ? '數學題庫製作中，很快就會加進來。' : '目前先做好每位小朋友現在年級的上學期。'}</div></div>`}
+    <div class="card empty"><div class="mascot sm">${mascotOf(S.kid)}</div><div class="bubble">${GN[S.grade]}年級${SUBJ[S.subj]}（${VER[S.ver]}版）的題庫還在準備中。${SUBJ[S.subj] === '數學' ? '數學題庫製作中，很快就會加進來。' : '目前先做好每位小朋友現在年級的題目。'}</div></div>`}
     ${extCard()}
-    <p class="note">題目是依各版本上學期單元自編的練習題，不是學校真正的考卷。${CLOUD ? '進度、星星和密碼會同步到雲端，每台裝置都能接著做。' : '進度、星星和密碼只存在這台裝置的瀏覽器裡。'}</p>
+    <p class="note">題目是依各版本${T}單元自編的練習題，不是學校真正的考卷。${CLOUD ? '進度、星星和密碼會同步到雲端，每台裝置都能接著做。' : '進度、星星和密碼只存在這台裝置的瀏覽器裡。'}</p>
     <p style="text-align:center"><button class="resetbtn" data-a="reset" data-v="${S.kid}">重設 ${esc(S.kid)} 的紀錄</button></p>
   </div></main>`;
 }
@@ -8850,7 +8885,7 @@ function vPaper() {
   const done = Q.items.filter(x => filled(x.a)).length, left = Q.items.length - done;
   return `<main><div class="wrap"><div class="paperwrap">
     <article class="paper">
-      <h2 class="ptitle">115 學年度上學期　${GN[g]}年級${SUBJ[Q.subj]}　${Q.sheet ? (isWrongSheet(Q.sheet.n) ? '單元錯題卷' : `單元複習卷・第 ${Q.sheet.n} 張`) : RANGE[Q.range] + '模擬考卷' + (Q.lvl ? '・' + LVN[Q.lvl] : '')}</h2>${Q.noWrong ? '<p class="hint" style="text-align:center">前三張沒有錯題，太厲害了！這張改出整個單元的挑戰題。</p>' : ''}
+      <h2 class="ptitle">${S.today.year} 學年度${TERMS[Q.book.slice(-1)].name}　${GN[g]}年級${SUBJ[Q.subj]}　${Q.sheet ? (isWrongSheet(Q.sheet.n) ? '單元錯題卷' : `單元複習卷・第 ${Q.sheet.n} 張`) : RANGE[Q.range] + '模擬考卷' + (Q.lvl ? '・' + LVN[Q.lvl] : '')}</h2>${Q.noWrong ? '<p class="hint" style="text-align:center">前三張沒有錯題，太厲害了！這張改出整個單元的挑戰題。</p>' : ''}
       <div class="pinfo"><span>${VER[v]}版</span><span>範圍：${Q.units.map(esc).join('、')}</span><span>姓名：<b>${esc(S.kid)}</b></span><span>時間：<b id="clock">0 分 00 秒</b>${Q.sheet ? `（建議 ${TIME_LIMIT} 分鐘內）` : ''}</span><span class="scorebox">得分：　　</span></div>
       ${body}
       <div class="navrow"><span class="sp"></span><button class="btn warn" data-a="submit">寫完了，交卷</button></div>
@@ -9044,7 +9079,7 @@ document.addEventListener('click', e => {
     case 'settings': S.settings = {}; break;
     case 'setclose': if (e.target !== t && t.classList.contains('ov')) return; S.settings = null; break;
     case 'who': S.settings = null; S.whoMsg = ''; S.kid = null; S.tlist = null; S.view = 'home'; break;
-    case 'home': if (S.kid) S.view = 'home'; S.anim = null; break;
+    case 'home': S.today = termNow(); if (S.kid) S.view = 'home'; S.anim = null; break;
     case 'wb': S.view = 'wb'; S.anim = null; break;
     case 'closet': S.view = 'closet'; S.anim = null; window.scrollTo(0, 0); break;
     case 'sheet': { const [u, n] = v.split('|'); if (!sheetOpen(S.subj, u, +n)) break; startSheet(u, +n); window.scrollTo(0, 0); break; }
@@ -9052,8 +9087,10 @@ document.addEventListener('click', e => {
     case 'wear': { const m = prog(); if (m.own[v]) { if (m.wear[v]) delete m.wear[v]; else m.wear[v] = 1; save(); } break; }
     case 'feedclose': if (e.target !== t && t.classList.contains('ov')) return; S.feed = null; break;
     case 'subj': S.subj = v; S.ver = KIDS[S.kid][v][S.grade] || S.ver; break;
-    case 'grade': S.grade = +v; S.ver = KIDS[S.kid][S.subj][S.grade] || S.ver; break;
-    case 'ver': S.ver = v; break;
+    case 'term': S.termPick = v; S.rangePick = null; break;
+    case 'range': S.rangePick = v; break;
+    case 'grade': S.grade = +v; S.termPick = S.rangePick = null; S.ver = KIDS[S.kid][S.subj][S.grade] || S.ver; break;
+    case 'ver': S.ver = v; S.termPick = S.rangePick = null; break;
     case 'mode': S.mode = v; break;
     case 'lvl': S.lvl = +v; break;
     case 'unit': S.sel[v] = S.sel[v] === false; break;
@@ -9136,7 +9173,7 @@ document.addEventListener('keydown', e => {
 if (BANK.math.css) { const st = document.createElement('style'); st.textContent = BANK.math.css; document.head.appendChild(st); }
 for (const b of [BANK.sci, BANK.soc, BANK.chi]) if (b.css) { const st = document.createElement('style'); st.textContent = b.css; document.head.appendChild(st); }
 function start(data) {
-  S = Object.assign({ view: 'home', kid: null, grade: 5, subj: 'sci', ver: 'hanlin', mode: 'pen', lvl: 0, sel: {}, quiz: null, prac: null, anim: null, padOn: false }, data && data.view ? data : {});
+  S = Object.assign({ view: 'home', kid: null, grade: 5, subj: 'sci', ver: 'hanlin', mode: 'pen', lvl: 0, sel: {}, today: termNow(), termPick: null, rangePick: null, quiz: null, prac: null, anim: null, padOn: false }, data && data.view ? data : {});
   if (S.kid && KIDS[S.kid] && !KIDS[S.kid][S.subj]) S.subj = subjsOf(S.kid)[0];
   if (S.quiz && (S.view === 'quiz' || S.view === 'paper') && !S.quiz.items.every(x => rq(x))) S.view = 'home';
   render();
