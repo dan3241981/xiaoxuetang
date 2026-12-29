@@ -8816,7 +8816,41 @@ function addLog(Q) {
   if (Q.kind === 'paper' && !Q.sheet) e.r = Q.range;
   if (Q.lvl) e.lv = Q.lvl;
   if (Q.lim) e.tm = Q.lim; // 考前衝刺倒數幾分鐘
-  m.log = trimLog((m.log || []).concat(e)); return e.id;
+  m.log = trimLog((m.log || []).concat(e));
+  if (isDone(e)) { const D = m.days = m.days || {}; D[dayOf(e.t)] = 1; for (const d of Object.keys(D).sort((a, b) => a - b).slice(0, -400)) delete D[d]; }
+  return e.id;
+}
+/* 今日進度與連續打卡（台灣時間）：交出一份練習、而且至少寫了一半，就算完成 1 份；相似題不算。
+   完成過的日子另外記在 m.days，因為作答紀錄太舊會被拿掉。今天還沒做時，連續天數先算到昨天。 */
+const DAY_GOAL = 3;
+const isDone = e => e.kd !== 'prac' && (e.its || []).filter(x => x.a !== undefined).length * 2 >= e.n;
+function dayInfo(m) {
+  const now = dayOf(Date.now()), D = new Set(Object.keys(m.days || {}).map(Number)); let n = 0, s = 0;
+  for (const e of m.log || []) if (isDone(e)) { const d = dayOf(e.t); D.add(d); if (d === now) n++; }
+  for (let d = D.has(now) ? now : now - 1; D.has(d); d--) s++;
+  let best = 0, run = 0, prev = null;
+  for (const d of [...D].sort((a, b) => a - b)) { run = d - 1 === prev ? run + 1 : 1; prev = d; best = Math.max(best, run); }
+  return { n, s, best, on: D.has(now) };
+}
+const FLAME = '<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M10 1c1 4 7 7 7 14a7 7 0 0 1-14 0c0-3 1.500-5 3-6.500 0 2 .8 3 1.800 3.500C7.500 8 8 4 10 1z" fill="#ff7a1a"/><path d="M10 12c.6 2 3 3.200 3 6a3 3 0 0 1-6 0c0-2.500 2.200-3.500 3-6z" fill="#ffd84d"/></svg>';
+/* 進去以後的首頁：今日進度、連續打卡、最長紀錄 */
+function streakBar() {
+  const { n, s, best, on } = dayInfo(me());
+  return `<div class="streakbar"><span>今日 <b>${n}/${DAY_GOAL}</b> 份</span>${s ? `<span>${FLAME}連續打卡 <b>${s}</b> 天</span>` : ''}${best > s ? `<span>最長 <b>${best}</b> 天</span>` : ''}
+    <small>${on ? (n >= DAY_GOAL ? '今日目標達成，太棒了！' : `今天打卡成功！再 ${DAY_GOAL - n} 份就達成今日目標。`) : s ? `今天再交 1 份練習，就連續 ${s + 1} 天，不要中斷喔！` : '今天交出 1 份練習就能打卡。'}</small></div>`;
+}
+/* 交卷後的成績頁 */
+function streakDone(Q) {
+  const e = (me().log || []).find(x => x.id === Q.lid); if (!e) return '';
+  const { n, s } = dayInfo(me());
+  return `<div class="card streakcard">${FLAME}<div><b class="hand">${!isDone(e) ? '這一份寫不到一半，還不能算完成' : n >= DAY_GOAL ? `今日目標達成！完成 ${n} 份` : `今日已完成 ${n}/${DAY_GOAL}`}</b><p>${isDone(e) ? `連續打卡 ${s} 天${n >= DAY_GOAL ? '，明天也要來喔！' : `，再 ${DAY_GOAL - n} 份就達成今日目標。`}` : '寫一半以上再交卷，就可以打卡。'}</p></div></div>`;
+}
+function todayTag(k) {
+  const m = DB.kids[k] || {};
+  if (CLOUD && !linked(k) && !(m.log || []).length) return '<span class="today">登入後就能看到今日進度</span><span class="streak"></span>'; // 這台裝置還沒接上，不知道別台做了幾份
+  const { n, s } = dayInfo(m), full = n >= DAY_GOAL;
+  return `<span class="today ${full ? 'full' : ''}">${full ? `今日達標！完成 ${n} 份` : `今日已完成 ${n}/${DAY_GOAL}`}<span class="seg3" aria-hidden="true">${Array.from({ length: DAY_GOAL }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></span>
+    <span class="streak">${s ? `連續打卡 ${s} 天 ${FLAME}` : '今天開始打卡吧！'}</span>`;
 }
 /* 相似題一題一題送出：同一次打開網頁、同一科、一小時內的放在同一筆 */
 const PLOG = {};
@@ -9831,7 +9865,7 @@ document.addEventListener('click', e => {
     case 'demo': { const x = S.quiz.items[+v]; x.hint = true; openAnim(demoOf(x)); return; }
     case 'reset': if (S.parent && !S.kid) askReset(v); return;
     case 'resetno': if (e.target !== t && t.classList.contains('ov')) return; S.reset = null; break;
-    case 'resetyes': DB.kids[v] = { stars: 0, wb: {}, ep: (DB.kids[v].ep || 0) + 1 }; save(); S.reset = null; S.quiz = null; S.prac = null; S.feed = null; break;
+    case 'resetyes': if (S.parent && S.reset === v) doReset(v); return;
     case 'exam': S.exam = { r: v, lim: S.lim ?? 50 }; break;
     case 'examlim': S.exam.lim = S.lim = +v; break;
     case 'examx': if (e.target !== t && t.classList.contains('ov')) return; S.exam = null; break;
