@@ -48,7 +48,30 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .kidcard svg{width:min(190px,36vw);height:auto}
 .kidcard b{font-size:30px;font-family:"LXGW WenKai TC",sans-serif}
 .kidcard span{color:#5b6675;font-size:16px}
-.kidcol{display:flex;flex-direction:column;gap:8px}.kidcol .kidcard{flex:1}
+.kidcard .today{margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 18px;border-radius:16px;background:#fff4c2;color:#1d2430;font-weight:700;font-size:17px;line-height:1.3}
+.kidcard .today.full{background:#d9f5df}
+.kidcard .today .seg3{display:flex;gap:5px}
+.kidcard .today .seg3 i{width:34px;height:9px;border-radius:5px;background:rgb(29 36 48/.16)}
+.kidcard .today .seg3 i.on{background:#1f9d4d}
+.kidcard .streak{display:inline-flex;align-items:center;gap:5px;min-height:26px;font-weight:700;color:#1d2430}
+.kidcard .streak svg{width:20px;height:24px}
+.streakbar{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin-top:12px;padding:10px 18px;border-radius:16px;background:#fff4c2;color:#1d2430;font-size:18px}
+.streakbar span{display:inline-flex;align-items:center;gap:5px}
+.streakbar b{font-size:22px;font-variant-numeric:tabular-nums}
+.streakbar small{flex-basis:100%;font-size:16px}
+.streakbar svg{width:20px;height:24px}
+.streakcard{display:flex;align-items:center;gap:14px}
+.streakcard svg{width:44px;height:53px;flex:none}
+.streakcard b{font-size:24px}
+.streakcard p{margin:2px 0 0}
+/* 小老師的小跳步：滑鼠移過去、點下去、輸入密碼的視窗打開時各跳一次。--hd＝已經跳了多久（畫面重畫時接著跳，不會重來） */
+@keyframes hop{0%,100%{transform:none}22%{transform:translateY(-14px) scale(1.04,.98)}45%{transform:translateY(0) scale(.98,1.02)}65%{transform:translateY(-6px)}82%{transform:none}}
+@keyframes glow{35%{filter:drop-shadow(0 0 14px #ffc400)}}
+.kidcard{transition:box-shadow .2s}
+.kidcard.hop>svg{animation:hop .7s var(--hd,0s),glow .9s var(--hd,0s)}
+.kidcard.hop,.kidcard:focus-visible{box-shadow:0 6px 0 rgb(0 0 0/.12),0 0 0 5px #ffd84d,0 0 28px 4px rgb(255 216 77/.75)}
+@media(hover:hover){.kidcard:hover{box-shadow:0 6px 0 rgb(0 0 0/.12),0 0 0 5px #ffd84d,0 0 28px 4px rgb(255 216 77/.75)}.kidcard:hover>svg{animation:hop .7s,glow .9s}}
+.pinp .mascot.hop{animation:hop .7s var(--hd,0s),glow .9s var(--hd,0s),bob 3s ease-in-out calc(.9s + var(--hd,0s)) infinite}
 .resetbtn{align-self:center;min-height:44px;padding:6px 16px;border:0;border-radius:999px;background:rgb(255 255 255/.75);color:#5b6675;font-size:15px}
 .vers{display:flex;flex-wrap:wrap;gap:10px}
 .vers .big{min-height:64px;font-size:19px;flex:1 1 140px;box-shadow:0 4px 0 rgb(0 0 0/.18)}
@@ -356,6 +379,8 @@ mark:hover{background:#ffe066}
 .pgrid .card{margin:0;display:flex;flex-direction:column;gap:10px}
 .pgrid .card p{margin:0}
 .pgrid .btn{width:100%}
+.resetrow{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:center;margin-top:28px;padding-top:16px;border-top:2px dashed var(--line);color:var(--mute);font-size:15px}
+.resetrow .linkbtn{color:var(--mute);font-size:15px}
 .phead{display:flex;align-items:center;gap:12px}
 .recrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center}
 .recrow p{margin:0}
@@ -8198,22 +8223,25 @@ function vPin() {
     <div class="navrow" style="justify-content:center"><button class="btn pri" data-a="pinx">知道了</button></div></div></div>`;
   if (P.step === 'wait') return `<div class="ov"><div class="panel pinp" role="dialog" aria-label="連線中" tabindex="-1"><h2>連線中，請等一下…</h2>
     <div class="navrow" style="justify-content:center"><button class="btn" data-a="pinx">取消</button></div></div></div>`;
+  if (kid) P.hop = P.hop || Date.now();
   const title = P.step === 'ask' ? (kid ? `${nm}，請輸入密碼` : '請家長輸入家長密碼') : P.step === 'new' ? (P.first ? `${nm}，設定你的密碼` : `設定 ${nm} 的新密碼`) : '再輸入一次，確認密碼';
   const sub = P.busy ? '連線中，請等一下…' : P.step === 'ask' ? P.note || '' : P.note && P.step === 'new' ? P.note : P.step === 'new' ? (kid ? (P.first ? '第一次登入，' : '') + '選四個自己記得住的數字。' : CLOUD ? '請家長設定六個數字。小朋友第一次登入、忘記密碼時會用到。請記好，不要讓小朋友知道。' : '忘記小朋友的密碼時，要用這組密碼重設。請記好，不要讓小朋友知道。') : '輸入和剛才一樣的數字。';
-  return `<div class="ov"><div class="panel pinp" role="dialog" aria-label="${title}" tabindex="-1">${kid ? `<div class="mascot">${mascotOf(P.who)}</div>` : ''}
+  return `<div class="ov"><div class="panel pinp" role="dialog" aria-label="${title}" tabindex="-1">${kid ? `<div class="mascot${hopOf(P.hop)}>${mascotOf(P.who)}</div>` : ''}
     <h2>${title}</h2>${sub ? `<p>${sub}</p>` : ''}
     <div class="pindots ${P.msg ? 'no' : ''}" role="img" aria-label="已輸入 0 個數字">${'<i></i>'.repeat(P.len)}</div>
     <p class="pinmsg" role="alert">${P.msg}</p>
     <div class="pinkeys" ${P.busy ? 'style="opacity:.45"' : ''}>${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-a="pin" data-v="${n}">${n}</button>`).join('')}<button class="t" data-a="pinx">取消</button><button data-a="pin" data-v="0">0</button><button class="t" data-a="pindel">刪除</button></div>
     ${P.step === 'ask' && kid ? '<button class="linkbtn" data-a="pinforgot">忘記密碼</button>' : ''}</div></div>`;
 }
+/* 接在 class 名稱後面：剛開始跳不到 0.9 秒，就加上小跳步 */
+const hopOf = t => { const n = Date.now() - (t || 0); return n < 900 ? ` hop" style="--hd:-${n}ms"` : '"'; };
 /* 進去以後的設定選單 */
 function vSettings() {
   return `<div class="ov" data-a="setclose"><div class="panel" role="dialog" aria-label="設定" style="width:min(480px,100%)">
     <div class="head"><h2>${esc(S.kid)} 的設定</h2><button class="btn" data-a="setclose">關閉</button></div>
     ${S.settings.msg ? `<p class="okmsg" role="status">${esc(S.settings.msg)}</p>` : ''}
-    <div class="setlist"><button class="btn" data-a="pinchange">更改密碼</button><button class="btn" data-a="who">登出，換人複習</button><button class="btn" data-a="reset" data-v="${S.kid}">重設 ${esc(S.kid)} 的紀錄</button></div>
-    <p class="hint">${CLOUD ? esc(syncText(S.kid)) : '密碼只存在這台裝置，換一台裝置要重新設定。'}重設紀錄不會改變密碼。</p>
+    <div class="setlist"><button class="btn" data-a="pinchange">更改密碼</button><button class="btn" data-a="who">登出，換人複習</button></div>
+    <p class="hint">${CLOUD ? esc(syncText(S.kid)) : '密碼只存在這台裝置，換一台裝置要重新設定。'}要重設紀錄的話，請家長從「家長登入」進去。</p>
   </div></div>`;
 }
 
@@ -8296,7 +8324,7 @@ async function setSecret(who, p) {
 
 /* --- 合併兩台裝置的紀錄 --- */
 const canon = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(x => [x, v[x]])) : v);
-const normRec = m => Object.assign({ stars: 0, wb: {}, sheets: {}, lv: {}, snacks: 0, own: {}, wear: {}, mat: {}, town: {}, ep: 0, log: [] }, m);
+const normRec = m => Object.assign({ stars: 0, wb: {}, sheets: {}, lv: {}, snacks: 0, own: {}, wear: {}, mat: {}, town: {}, days: {}, ep: 0, log: [] }, m);
 const same = (a, b) => canon(a) === canon(b);
 function mergeRec(local, base, remote) {
   const l = normRec(local), r = normRec(remote);
@@ -8312,7 +8340,7 @@ function mergeRec(local, base, remote) {
   out.own = Object.assign({}, r.own, l.own);
   out.mat = {}; for (const k of keys(l.mat, r.mat)) out.mat[k] = add(l.mat[k], r.mat[k], b.mat[k]);
   out.town = {}; for (const k of keys(l.town, r.town)) out.town[k] = Math.max(l.town[k] || 0, r.town[k] || 0); // 小鎮：同一棟用等級高的
-  for (const f of ['lv', 'seen']) { out[f] = {}; for (const k of keys(l[f], r[f])) out[f][k] = Math.max((l[f] || {})[k] || 0, (r[f] || {})[k] || 0); }
+  for (const f of ['lv', 'seen', 'days']) { out[f] = {}; for (const k of keys(l[f], r[f])) out[f][k] = Math.max((l[f] || {})[k] || 0, (r[f] || {})[k] || 0); }
   out.wear = {}; for (const k of keys(l.wear, r.wear)) if (pick(l.wear[k], r.wear[k], b.wear[k])) out.wear[k] = 1;
   out.sheets = {};
   for (const k of keys(l.sheets, r.sheets)) {
@@ -8373,12 +8401,13 @@ const capped = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r('
 let syncTimer = null;
 const flush = () => { clearTimeout(syncTimer); for (const k in KIDS) if (linked(k) && dirty(k)) syncKid(k); };
 function syncSoon(ms = 2000) { clearTimeout(syncTimer); syncTimer = setTimeout(flush, ms); }
+const onWho = () => !!S && !S.kid && !S.parent; // 選小朋友的首頁：要顯示今日進度，所以三位都要拿最新的
 /* 只在不會打斷作答的畫面更新 */
 function calmRender() { if (S && !PIN && !S.anim && !S.reset && !S.tlist && ['home', 'wb', 'closet', 'town'].includes(S.view) && !S.lot) { const y = window.scrollY; render(); window.scrollTo(0, y); } }
 if (CLOUD) {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') flush();
-    else for (const k in KIDS) if (linked(k) && (dirty(k) || k === S.kid)) syncKid(k);
+    else { calmRender(); for (const k in KIDS) if (linked(k) && (dirty(k) || k === S.kid || onWho())) syncKid(k); }
   });
   window.addEventListener('online', () => syncSoon(500));
   setInterval(flush, 60000);
@@ -8994,12 +9023,35 @@ function vFeed() {
     <div class="navrow" style="justify-content:center"><button class="btn pri" data-a="feedclose">太棒了！</button></div>
   </div></div>`;
 }
-/* 重設紀錄：只清這一位小朋友的資料（有接雲端時，所有裝置一起清），按下去要再確認一次 */
+/* 重設紀錄：只有家長專區才有（免得小朋友誤按）。只清這一位小朋友的資料（有接雲端時，所有裝置一起清），按下去要再確認一次。
+   雲端規則：家長只能看、不能改紀錄，要有那位小朋友的登入資格才能清。所以這台沒接上那位小朋友時，要再輸入他的密碼。 */
+async function askReset(k) {
+  const open = () => { S.reset = k; }, off = () => { S.whoMsg = `現在連不上網路，${k} 的紀錄沒有清掉，請稍後再試。`; window.scrollTo(0, 0); };
+  S.whoMsg = '';
+  if (!CLOUD) { open(); render(); return; }
+  const pin = () => askCloud(k, () => ck(k).base && !ck(k).err ? open() : off(), `要清掉雲端上的紀錄，請輸入 ${k} 的密碼。`);
+  const W = waitPin(k); render();
+  if (linked(k)) {
+    const r = await capped(syncKid(k, true), 8000); if (PIN !== W) return; // 先拿到最新的紀錄，也確認這台真的可以改
+    PIN = null; if (r === 'ok') open(); else if (r === 'denied') pin(); else off();
+  } else {
+    const st = await secretState(k); if (PIN !== W) return;
+    PIN = null; if (st === 'set') pin(); else if (st === 'free') open(); else off();
+  }
+  render();
+}
+async function doReset(k) {
+  DB.kids[k] = { stars: 0, wb: {}, ep: (DB.kids[k].ep || 0) + 1 }; save(); Object.assign(S, { reset: null, quiz: null, prac: null, feed: null });
+  const cloud = linked(k), done = `${k} 的紀錄已經清掉了。`, show = m => { PREC[k] = { rec: normRec(DB.kids[k]), st: 'ok' }; S.whoMsg = m; render(); };
+  show(cloud ? `正在清掉 ${k} 的紀錄…` : done); window.scrollTo(0, 0); if (!cloud) return;
+  const r = await capped(syncKid(k), 8000); if (!S.parent || S.kid) return;
+  show(r === 'ok' ? done : `這台裝置上 ${k} 的紀錄清掉了，但還沒傳到雲端。連上網路後打開網站，就會接著清其他裝置。`);
+}
 function vReset() {
   const k = S.reset, m = prog(k), others = Object.keys(KIDS).filter(x => x !== k).join('、');
   return `<div class="ov" data-a="resetno"><div class="panel" role="dialog" aria-label="重設紀錄" style="width:min(560px,100%)">
     <div class="head"><h2>要清掉 ${esc(k)} 的紀錄嗎？</h2></div>
-    <p>會清掉：${STAR}星星 ${m.stars} 顆、零食 ${m.snacks} 個、錯題本 ${Object.keys(m.wb).length} 種題型、作答紀錄、徽章、小苗園、小鎮和材料、等級、複習卷成績、服裝配件。</p>
+    <p>會清掉：${STAR}星星 ${m.stars} 顆、零食 ${m.snacks} 個、錯題本 ${Object.keys(m.wb).length} 種題型、作答紀錄、徽章、小苗園、小鎮和材料、打卡天數、等級、複習卷成績、服裝配件。</p>
     <p><b>清掉以後沒辦法復原。</b>${esc(others)} 的紀錄不會受影響，${CLOUD ? '每台裝置上的 ' + esc(k) + ' 紀錄都會一起清掉。' : '別台裝置上的紀錄也不會變。'}登入密碼不會清掉。</p>
     <div class="navrow"><button class="btn pri" data-a="resetno">不要，保留紀錄</button><span class="sp"></span><button class="btn warn" data-a="resetyes" data-v="${esc(k)}">確定清掉 ${esc(k)} 的紀錄</button></div>
   </div></div>`;
@@ -9228,10 +9280,11 @@ function header() {
     </nav>` : S.parent ? '<nav class="nav"><button data-a="who">家長登出</button></nav>' : ''}
   </div></header>${S.trial ? `<div class="trialbar" role="status"><div class="wrap"><span><b>家長試做中：${esc(k)} 的頁面。</b>這裡做的答案不會留下紀錄。</span><button class="btn" data-a="trialx">回家長專區</button></div></div>` : ''}`;
 }
+let HOP = {}; // 剛剛點的是哪一張卡片、什麼時候點的
 function vWho() {
   return `<section class="hero"><div class="wrap" style="display:block">
-    <h1>今天誰要複習？</h1><p>點自己的小老師開始。</p>
-    <div class="kids">${Object.keys(KIDS).map(k => `<div class="kidcol"><button class="kidcard" data-a="kid" data-v="${k}">${mascotOf(k)}<b>${k}</b><span>${KIDS[k].teacher}・${GN[KIDS[k].now]}年級</span></button><button class="resetbtn" data-a="reset" data-v="${k}">重設 ${k} 的紀錄</button></div>`).join('')}</div>
+    <h1>今天誰要複習？</h1><p>點自己的小老師開始。交出一份練習算完成 1 份，一天目標 ${DAY_GOAL} 份。</p>
+    <div class="kids">${Object.keys(KIDS).map(k => `<button class="kidcard${HOP.k === k ? hopOf(HOP.t) : '"'} data-a="kid" data-v="${k}">${mascotOf(k)}<b>${k}</b><span>${KIDS[k].teacher}・${GN[KIDS[k].now]}年級</span>${todayTag(k)}</button>`).join('')}</div>
     <p style="text-align:center;margin-top:22px">${S.whoMsg ? `<b role="status">${esc(S.whoMsg)}</b><br>` : ''}<button class="btn parentbtn" data-a="parent">家長登入</button><br><small>${!CLOUD && !PINS.parent ? '第一次登入要先設定家長密碼。' : ''}可以看小朋友的作答紀錄，也可以試做題目。</small></p>
   </div></section>`;
 }
@@ -9282,7 +9335,7 @@ function vHome() {
   const picked = us.filter((u, i) => cnt[i] && S.sel[u.id] !== false);
   const mapped = K[S.subj][S.grade];
   return `<section class="hero"><div class="wrap">
-    <div><h1>${esc(S.kid)}，今天複習什麼？</h1><p>${K.teacher}陪你：${GN[S.grade]}年級${SUBJ[S.subj]}・${VER[S.ver]}版・${T}</p></div>
+    <div><h1>${esc(S.kid)}，今天複習什麼？</h1><p>${K.teacher}陪你：${GN[S.grade]}年級${SUBJ[S.subj]}・${VER[S.ver]}版・${T}</p>${streakBar()}</div>
     <div class="mascot">${mascotOf(S.kid)}</div>
   </div></section>
   <main><div class="wrap">
@@ -9320,7 +9373,6 @@ function vHome() {
     <div class="card empty"><div class="mascot sm">${mascotOf(S.kid)}</div><div class="bubble">${GN[S.grade]}年級${SUBJ[S.subj]}（${VER[S.ver]}版）的題庫還在準備中。${SUBJ[S.subj] === '數學' ? '數學題庫製作中，很快就會加進來。' : '目前先做好每位小朋友現在年級的題目。'}</div></div>`}
     ${extCard()}
     <p class="note">題目是依各版本${T}單元自編的練習題，不是學校真正的考卷。${S.trial ? '現在是家長試做，不會留下紀錄。' : CLOUD ? '進度、星星和密碼會同步到雲端，每台裝置都能接著做。' : '進度、星星和密碼只存在這台裝置的瀏覽器裡。'}</p>
-    ${S.trial ? '' : `<p style="text-align:center"><button class="resetbtn" data-a="reset" data-v="${S.kid}">重設 ${esc(S.kid)} 的紀錄</button></p>`}
   </div></main>`;
 }
 function ainput(qr, i, v, pen, locked, cls = 'ans', ph = '') {
@@ -9442,6 +9494,7 @@ function vResult() {
       <div><div class="say"><div class="mascot sm">${mascotOf(S.kid)}</div><div class="bubble hand" style="font-size:22px">${msg}</div></div>
         <div class="figs"><div><b>${Q.ok} / ${n}</b><span>答對題數</span></div><div><b>${p}%</b><span>答對率</span></div><div><b>${mmss(Q.secs)}</b><span>花費時間</span></div><div><b>${STAR}+${Q.stars}</b><span>獲得星星</span></div></div>${Q.fix ? `<p style="margin:10px 0 0">得分算第一次的答案。另外有 <b>${Q.fix}</b> 題看提示後自己訂正好了，很棒！</p>` : ''}${Q.lim ? `<p style="margin:10px 0 0">${limText(Q)}</p>` : ''}</div>
     </div>
+    ${streakDone(Q)}
     ${Q.got ? `<div class="card towncard" style="grid-template-columns:minmax(0,1fr) auto"><div class="row"><b class="hand" style="font-size:22px">拿到蓋小鎮的材料</b>${gotHtml(Q.subj, Q.got)}${Q.fl ? gotHtml('fl', Q.fl) : ''}</div><button class="btn pri" data-a="town">去小鎮</button></div>` : ''}
     ${(() => { const ks = [...new Set(Q.items.filter(it => !it.ok).map(it => { const q = rq(it); return q.subj + '|' + q.skill; }))].filter(k => noteOf(...k.split('|'))); return ks.length ? `<h2 style="margin:24px 0 4px">錯題的課本重點</h2><p class="hint">把錯的觀念再讀一次，點「朗讀」聽一聽。</p>${ks.map(k => noteHtml(...k.split('|'))).join('')}` : ''; })()}
     ${Q.reward ? (() => { const R = Q.reward, K2 = KIDS[S.kid]; return `<div class="reward ${R.pass ? '' : 'no'}"><div class="mascot sm">${mascotOf(S.kid)}</div><div style="flex:1 1 260px">
@@ -9529,7 +9582,7 @@ function maybeTeach() {
    只讀小朋友的紀錄，不會改。PREC 不放進 S：每次登入重新從雲端拿。 */
 let PREC = {}; // { Mika: { rec, st } }；st：ok 最新、none 還沒有紀錄、denied 雲端規則還沒開放、offline 連不上（後兩種先用這台裝置上的）
 let PLOAD = 0;
-const NOPAR = { parent: false, trial: null, pk: null, ptab: 'log', psubj: '', popen: null, pall: false, pmax: 20 };
+const NOPAR = { reset: null, parent: false, trial: null, pk: null, ptab: 'log', psubj: '', popen: null, pall: false, pmax: 20 };
 function parentIn() { Object.assign(S, NOPAR, { parent: true, kid: null, view: 'home', whoMsg: '' }); touched = Date.now(); loadRecs(); }
 function parentOut(msg) { Object.assign(S, NOPAR, { kid: null, view: 'home', quiz: null, prac: null, anim: null, note: null, tlist: null, feed: null, sel: {}, whoMsg: msg || '' }); PREC = {}; PLOAD++; }
 async function readRec(k) {
@@ -9584,7 +9637,8 @@ function vParent() {
       <p>最近一次：${last ? `${dateText(last.t)}，${SUBJ[last.sj]}${last.kd === 'prac' ? `相似題答對 ${last.ok} / ${last.n} 題` : ` ${scoreOf(rec, last).now} 分`}` : '還沒有紀錄'}</p>
       <p>要加強的題型：<b>${todo}</b> 種</p>`}
       <button class="btn pri" data-a="prec" data-v="${k}" ${P ? '' : 'disabled'}>看作答紀錄</button><button class="btn" data-a="trial" data-v="${k}" ${P ? '' : 'disabled'}>試做 ${esc(k)} 的頁面</button></div>`; }).join('')}</div>
-    <p style="text-align:center;margin-top:24px"><button class="resetbtn" data-a="parentpin">更改家長密碼</button></p></div></main>`;
+    <p style="text-align:center;margin-top:24px"><button class="resetbtn" data-a="parentpin">更改家長密碼</button></p>
+    <div class="resetrow"><span>重新開始（清掉以後沒辦法復原）：</span>${Object.keys(KIDS).map(k => `<button class="linkbtn" data-a="reset" data-v="${k}">重設 ${k} 的紀錄</button>`).join('')}</div></div></main>`;
 }
 function vRec() {
   const k = S.pk, rec = (PREC[k] || {}).rec, sj = S.psubj, tab = S.ptab;
@@ -9724,7 +9778,7 @@ document.addEventListener('click', e => {
   if (a === 'ovclose' && e.target !== t) return;
   const it = curItem();
   switch (a) {
-    case 'kid': { const go = () => { S.whoMsg = ''; setKid(v); window.scrollTo(0, 0); }; if (CLOUD) cloudEnter(v, go); else if (PINS[v]) askPin(v, go); else newPin(v, go, true); break; }
+    case 'kid': { HOP = { k: v, t: Date.now() }; const go = () => { S.whoMsg = ''; setKid(v); window.scrollTo(0, 0); }; if (CLOUD) cloudEnter(v, go); else if (PINS[v]) askPin(v, go); else newPin(v, go, true); break; }
     case 'pin': pinDigit(v); return;
     case 'pindel': if (!PIN.wait) { PIN.buf = PIN.buf.slice(0, -1); drawPin(); } return;
     case 'pinx': PIN = null; break;
@@ -9775,7 +9829,7 @@ document.addEventListener('click', e => {
     case 'tlist': S.tlist = v; break;
     case 'tclose': if (e.target !== t && t.classList.contains('ov')) return; S.tlist = null; break;
     case 'demo': { const x = S.quiz.items[+v]; x.hint = true; openAnim(demoOf(x)); return; }
-    case 'reset': S.settings = null; if (!S.kid && CLOUD) cloudEnter(v, () => { S.reset = v; }); else if (!S.kid && PINS[v]) askPin(v, () => { S.reset = v; }); else S.reset = v; break; // 還沒登入時，要先輸入那位小朋友的密碼
+    case 'reset': if (S.parent && !S.kid) askReset(v); return;
     case 'resetno': if (e.target !== t && t.classList.contains('ov')) return; S.reset = null; break;
     case 'resetyes': DB.kids[v] = { stars: 0, wb: {}, ep: (DB.kids[v].ep || 0) + 1 }; save(); S.reset = null; S.quiz = null; S.prac = null; S.feed = null; break;
     case 'exam': S.exam = { r: v, lim: S.lim ?? 50 }; break;
@@ -9859,6 +9913,7 @@ function start(data) {
   if (S.kid && KIDS[S.kid] && !KIDS[S.kid][S.subj]) S.subj = subjsOf(S.kid)[0];
   if (S.quiz && (S.view === 'quiz' || S.view === 'paper') && !S.quiz.items.every(x => rq(x))) S.view = 'home';
   render();
+  if (CLOUD && onWho()) for (const k in KIDS) if (linked(k)) syncKid(k); // 首頁的今日進度：順便拿別台裝置的
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
