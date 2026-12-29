@@ -291,6 +291,34 @@ mark:hover{background:#ffe066}
 .setlist{display:grid;gap:12px;margin-top:6px}
 .setlist .btn{justify-content:flex-start;min-height:60px;text-align:left}
 .okmsg{background:var(--ok2);border-radius:14px;padding:10px 14px;margin:0 0 12px;font-weight:700}
+/* 科目標籤・考前倒數・提示步驟・白話解析 */
+.sj{background:var(--bg);font-weight:700;border:2px solid var(--sj,var(--line));padding:2px 12px}
+.sj-chi{--sj:#c2486b}.sj-math{--sj:#3a6fc4}.sj-soc{--sj:#b07400}.sj-sci{--sj:#2f8f5b}
+.seg button[class^=sjb]{border-left:8px solid var(--sj)}.sjb-chi{--sj:#c2486b}.sjb-math{--sj:#3a6fc4}.sjb-soc{--sj:#b07400}.sjb-sci{--sj:#2f8f5b}
+.seg button small.vs{display:block;margin:0;line-height:1.2}
+.seg button[class^=sjb]{min-height:58px;line-height:1.25}
+.tipbox .mascot.sm,.feedback .mascot.sm{flex:none}
+.tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cdown{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-bottom:8px;padding:2px 14px;border-radius:14px;border:2px solid var(--kid);background:var(--bg);font-size:16px}
+.cdown b{font-size:24px;font-variant-numeric:tabular-nums}
+.cdown[data-s=soon]{background:#ffe066;border-color:#c98a00;color:#1d2430}
+.cdown[data-s=last]{background:#b3261e;border-color:#b3261e;color:#fff}
+@media(max-width:900px){.cdown{position:fixed;left:16px;bottom:16px;z-index:10;margin:0;box-shadow:0 6px 16px rgb(0 0 0/.2)}}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:15;width:max-content;max-width:calc(100vw - 28px);display:flex;gap:12px;align-items:center;background:#fff6d6;color:#1d2430;border:2px solid #c98a00;border-radius:18px;padding:8px 18px 8px 10px;font-size:20px;font-weight:700;box-shadow:0 8px 24px rgb(0 0 0/.25);pointer-events:none}
+.toast .mascot{width:56px;height:56px;flex:none}
+.exset{width:min(620px,100%)}.exset .seg button{flex:1 1 150px;min-height:72px}.exset .seg small{display:block;margin:0}
+.exset ul{margin:14px 0 0;padding-left:1.3em}.exset li{margin:4px 0}
+.hlist{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.hlist li{display:flex;gap:10px;align-items:flex-start;font-size:19px}
+.hlist i{flex:none;font-style:normal;font-weight:700;font-size:15px;background:#8a5a00;color:#fff;border-radius:999px;padding:3px 12px;margin-top:1px;white-space:nowrap}
+@media(max-width:600px){.hlist li{flex-direction:column;gap:2px}.tipbox{gap:8px;padding:12px}.tipbox .mascot.sm{width:52px;height:52px}}
+.plain{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;color:var(--ink)}
+.plain .ph{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.plain .ph b{font-size:20px}
+.plain .ph .btn{min-height:44px;padding:0 14px;font-size:16px;margin-left:auto}
+.plain p{margin:6px 0 0}
+.plain summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--kid);text-decoration:underline;margin-top:4px}
+.plain ol{margin:0;padding-left:1.5em}.plain li{margin:6px 0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .plain summary{color:var(--ink)}}
 /* 提示・小苗園・小鎮 */
 .tipbox{display:flex;gap:14px;align-items:flex-start;background:light-dark(#fff6d6,#2c2614);border:2px solid #f3c64a;border-radius:18px;padding:14px 16px;margin-top:16px}
 .tipbox b{font-size:22px}.tipbox p{margin:6px 0 10px;font-size:19px}
@@ -8070,6 +8098,8 @@ const QIDX = {}, UIDX = {}, SKU = {}; // SKU：題型在哪一個單元（有些
 for (const s in BANK) {
   for (const q of BANK[s].questions) { q.subj = s; QIDX[s + ':' + q.id] = q; SKU[s + ':' + q.skill] = SKU[s + ':' + q.skill] || q.unit; }
   for (const u of BANK[s].units) UIDX[s + ':' + u.id] = u;
+  // 名稱沒寫第幾單元的（翰林自然），照課本順序補上；其他版本的單元（x 開頭）不是整冊，不補
+  const at = {}; for (const u of BANK[s].units) if (!u.preview && u.id[0] !== 'x') { const n = at[u.book] = (at[u.book] || 0) + 1; if (!/^(第|[一二三四五六七八九十壹貳參肆]+、|\d+、)/.test(u.name)) u.name = '一二三四五六七八九十'[n - 1] + '、' + u.name; }
 }
 
 /* ================= 小圖示 ================= */
@@ -8459,6 +8489,8 @@ function termOf(ver) { const w = wantTerm(), o = w === 'a' ? 'b' : 'a', b = `${v
 const bookOf = ver => `${ver}-${S.grade}${termOf(ver)}`;
 const book = () => bookOf(S.ver);
 const bookName = b => { const [v, g] = b.split('-'); return `${VER[v] || v}${GN[+g[0]]}${(TERMS[g[1]] || TERMS.a).name[0]}`; };
+/* 科目、版本、單元的標籤：練習、成績單、小苗園都用同一種 */
+const tagsOf = (subj, b, unit) => { const [v, g] = String(b || '').split('-'); return `<span class="pill sj sj-${subj}">${SUBJ[subj]}</span>${g ? `<span class="pill">${VER[v] || v}版・${GN[+g[0]]}${(TERMS[g[1]] || TERMS.a).name[0]}</span>` : ''}${unit ? `<span class="pill">${esc(unit)}</span>` : ''}`; };
 /* S.trial＝家長試做時用的紀錄副本：畫面和小朋友的一樣，但不會存檔，也不會上傳 */
 const recOf = k => S.trial && k === S.kid ? S.trial : DB.kids[k];
 const me = () => recOf(S.kid);
@@ -8470,7 +8502,7 @@ const weight = q => (isWord(q) || q.type === 'open') ? 2 : q.tf ? 0.7 : 1;
 
 function setKid(k) {
   S.today = termNow(); S.termPick = S.rangePick = null;
-  S.lvl = 0; S.kid = k; if (!S.trial) { DB.last = k; save(); }
+  S.exam = null; S.tup = false; S.lvl = 0; S.kid = k; if (!S.trial) { DB.last = k; save(); }
   S.grade = KIDS[k].now; if (!KIDS[k][S.subj]) S.subj = KIDS[k].sci ? 'sci' : subjsOf(k)[0]; S.ver = KIDS[k][S.subj][S.grade] || 'hanlin';
   S.view = 'home';
 }
@@ -8625,30 +8657,75 @@ function markSeen(items) {
 }
 const RANGE = { mid: '期中考', final: '期末考', all: '總複習' };
 const examUnits = range => halfUnits(unitsOf(S.subj, schoolBook()), range);
-function startExam(range) {
+/* 考前衝刺：lim＝倒數幾分鐘（0＝不計時）。有倒數時，題數照「每題預估幾分鐘」調整到寫得完。
+   50 分鐘的依據：Dan 給的 114 學年度六年級國語期中考卷上寫「測驗時間：50 分鐘」 */
+const LIMS = [[50, '倒數 50 分鐘', '跟學校考卷差不多'], [40, '倒數 40 分鐘', '一節課，題目少一點'], [0, '不計時', '慢慢寫']];
+const WARN = [[600, '剩下 10 分鐘，先把會的題目寫完！'], [300, '剩下 5 分鐘，看看有沒有漏寫的。'], [60, '最後 1 分鐘，準備交卷囉！']];
+function startExam(range, lim = 0) {
   const pick = examUnits(range), all = byLvl(qsOf(S.subj, pick.map(u => u.id), S.mode));
   const secs = [[q => q.type === 'choice', 12], [q => q.type === 'fill' && !isWord(q), 8], [q => isWord(q) && q.type !== 'choice', 4], [q => q.type === 'open', 3]];
-  const items = [];
-  for (const [f, n] of secs) for (const q of shuffle(pickDiverse(all.filter(f), n))) items.push(mkItem(q));
+  const items = [], parts = secs.map(([f, n]) => [shuffle(pickDiverse(all.filter(f), n)), n]);
+  if (lim) { // 太多題就從「占最多的大題」輪流拿掉，每一種大題至少留一題
+    const mins = () => parts.reduce((a, [L]) => a + L.reduce((x, q) => x + MINS(q), 0), 0);
+    while (mins() > lim - 3) { const p = parts.filter(([L]) => L.length > 1).sort((a, b) => b[0].length / b[1] - a[0].length / a[1])[0]; if (!p) break; p[0].pop(); }
+  }
+  for (const [L] of parts) for (const q of L) items.push(mkItem(q));
   { const D = dedupe(items); items.length = 0; items.push(...D); }
   if (!items.length) return;
   const ws = items.map(it => weight(rq(it))), T = ws.reduce((a, b) => a + b, 0);
   const pts = ws.map(w => Math.floor(w * 100 / T)); let rem = 100 - pts.reduce((a, b) => a + b, 0);
   for (let i = 0; rem > 0; i = (i + 1) % pts.length) { pts[i]++; rem--; }
   items.forEach((it, i) => it.pts = pts[i]);
-  S.quiz = { kind: 'paper', range, lvl: S.lvl, book: schoolBook(), subj: S.subj, mode: S.mode, items, i: 0, t0: Date.now(), secs: 0, done: false, confirm: false, units: pick.map(u => u.name) };
+  S.quiz = { kind: 'paper', range, lim, lvl: S.lvl, book: schoolBook(), subj: S.subj, mode: S.mode, items, i: 0, t0: Date.now(), secs: 0, done: false, confirm: false, units: pick.map(u => u.name) };
   markSeen(S.quiz.items);
-  S.padOv = false; S.view = 'paper';
+  S.padOv = false; S.tup = false; S.view = 'paper';
 }
+function vExamSet() {
+  const X = S.exam, us = examUnits(X.r);
+  return `<div class="ov" data-a="examx"><div class="panel exset" role="dialog" aria-label="考前衝刺"><div class="head"><h2>考前衝刺：${RANGE[X.r]}${S.lvl ? '・' + LVN[S.lvl] : ''}</h2><button class="btn" data-a="examx">關閉</button></div>
+    <div class="tags">${tagsOf(S.subj, schoolBook())}</div>
+    <p style="margin:10px 0 14px">範圍：${us.map(u => esc(u.name)).join('；')}</p>
+    <p class="lab">要不要倒數計時？</p>
+    <div class="seg">${LIMS.map(([m, n, d]) => `<button data-a="examlim" data-v="${m}" aria-pressed="${X.lim === m}">${n}<small>${d}</small></button>`).join('')}</div>
+    <ul>${X.lim ? `<li>按下開始就會倒數，剩下 10 分鐘、5 分鐘、1 分鐘時小老師會提醒你。</li><li>時間到了，可以交卷，也可以把剩下的寫完。</li>` : '<li>沒有時間限制，只會記下花了多久。</li>'}<li>考試時沒有小老師提示，交卷後可以看白話解析。</li></ul>
+    <div class="navrow"><button class="btn" data-a="examx">先不要</button><span class="sp"></span><button class="btn warn" data-a="examgo">開始考試</button></div>
+  </div></div>`;
+}
+/* 倒數只改畫面上的數字，不重畫整張考卷，這樣用 Apple Pencil 寫到一半不會被打斷 */
+const mclock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+function countDown() {
+  const Q = S.quiz, el = $('#cdown'); if (!Q.lim || !el) return;
+  const left = Q.lim * 60 - Math.floor((Date.now() - Q.t0) / 1000);
+  el.dataset.s = left <= 60 ? 'last' : left <= 600 ? 'soon' : '';
+  el.innerHTML = left >= 0 ? `還剩 <b>${mclock(left)}</b>` : `超過 <b>${mclock(-left)}</b>`;
+  if (left <= 0) { if (!Q.over && !S.tup && !PIN) { S.tup = true; Q.said = 0; render(); } return; }
+  const w = WARN.filter(x => left <= x[0]).pop();
+  if (w && Q.said !== w[0]) { Q.said = w[0]; if (w[0] - left < 30) toast(w[1]); }
+}
+function toast(t) {
+  const o = $('.toast'); if (o) o.remove();
+  const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status');
+  d.innerHTML = `<div class="mascot">${mascotOf(S.kid)}</div><span>${esc(t)}</span>`; document.body.appendChild(d); setTimeout(() => d.remove(), 6000);
+}
+function vTimeUp() {
+  const left = S.quiz.items.filter(x => !filled(x.a)).length;
+  return `<div class="ov"><div class="panel pinp" role="alertdialog" aria-label="時間到"><div class="mascot">${mascotOf(S.kid)}</div><h2>時間到！</h2>
+    <p>${left ? `還有 ${left} 題沒寫。學校考試時間到就要交卷，現在可以選：` : '全部都寫完了，可以交卷囉！'}</p>
+    <div class="navrow" style="justify-content:center"><button class="btn warn" data-a="submit2">交卷</button><button class="btn" data-a="overtime">${left ? '把剩下的寫完' : '再檢查一下'}</button></div>
+    <p class="hint">繼續寫的話，成績單會記下超過幾分鐘。</p></div></div>`;
+}
+/* 成績單上的一句話：有沒有在時間內寫完 */
+const limText = Q => { if (!Q.lim) return ''; const d = Q.lim * 60 - Q.secs; return `限時 ${Q.lim} 分鐘，${d === 0 ? '時間到交卷。下次先寫會的，不會的最後再想。' : d > 0 ? `提早 ${mmss(d)}交卷。` : `超過 ${mmss(-d)}。下次先寫會的，不會的最後再想。`}`; };
 function grade() {
-  const Q = S.quiz; Q.done = true; Q.secs = Math.round((Date.now() - Q.t0) / 1000);
+  const Q = S.quiz; Q.done = true; S.tup = false; Q.secs = Math.round((Date.now() - Q.t0) / 1000);
+  if (Q.lim && !Q.over) Q.secs = Math.min(Q.secs, Q.lim * 60); // 時間到就交卷的，不算超過
   let ok = 0, fix = 0;
   for (const it of Q.items) {
     const q = rq(it), good = check(q, it.a); it.ok = good && it.a1 === undefined; it.r = good && !it.ok;
     if (it.ok) ok++;
     else { addWrong(q, it); if (it.r) fix++; }
   }
-  Q.ok = ok; Q.fix = fix; Q.stars = ok + fix; Q.got = ok * 2 + fix; earn(Q.subj, Q.got);
+  Q.ok = ok; Q.fix = fix; Q.stars = ok + fix; Q.got = ok * 2 + fix - Q.items.filter(it => it.ok && (it.hs || []).length).length; /* 看提示後答對的拿 1 個 */ earn(Q.subj, Q.got);
   Q.fl = ok === Q.items.length && ok >= 8 ? 1 : 0; // 滿分送一朵花，很少錯的小朋友也拿得到花朵
   Q.score = Q.kind === 'paper' ? Q.items.reduce((a, it) => a + (it.ok ? it.pts : 0), 0) : Math.round(ok / Q.items.length * 100);
   me().stars += Q.stars; Q.lid = addLog(Q); save();
@@ -8688,17 +8765,18 @@ function submitPrac() {
   const first = P.it.a1 === undefined, r = tryItem(P.it, q), ok = r === 'ok';
   const key = P.key, w = me().wb[key] || { subj: q.subj, skill: q.skill, book: book(), miss: 0, streak: 0, done: false };
   let gained = 0, mastered = false, bloom = false, got = 0;
-  if (ok) {
+  const own = ok && !(P.it.hs || []).length; // 看提示才答對的，不算連續答對，但也不會從頭來
+  if (own) {
     const up = canBloom(w); if (w.done && !w.dn) w.dn = w.t || 0;
     w.streak++; gained = 1; got = 2;
     if (w.streak >= 2 && !w.done) { w.done = true; w.dn = Date.now(); mastered = true; gained += 3; }
     else if (up) { w.bl = Date.now(); bloom = true; gained += 2; earn('fl', 1); }
-  } else if (r === 'fix') { gained = 1; got = 1; }
+  } else if (ok || r === 'fix') { gained = 1; got = 1; }
   if (!ok && first) { wilt(w); w.miss++; }
   w.t = Date.now(); me().wb[key] = w;
   if (r === 'tip') { save(); if (q.type === 'choice') P.it.a = null; render(); return; }
   me().stars += gained; earn(q.subj, got); logPrac(P.it, q, ok); save();
-  P.res = { ok, fix: r === 'fix', gained, mastered, bloom, got, wait: ok && !mastered && !bloom && w.done && !w.bl };
+  P.res = { ok: own, fix: r === 'fix' || (ok && !own), gained, mastered, bloom, got, wait: own && !mastered && !bloom && w.done && !w.bl };
   render();
   if (ok) burst(mastered || bloom ? 10 : 5);
 }
@@ -8726,6 +8804,7 @@ function logItem(it, q, ok) {
   const o = it.k ? { k: it.k } : it.x ? { x: it.x } : { g: it.g, seed: it.seed };
   const a = it.a1 !== undefined ? it.a1 : it.a; if (filled(a) || (Array.isArray(a) && a.some(x => x))) o.a = clone(a);
   if (it.r) o.r = 1;
+  if ((it.hs || []).length) o.n = it.hs.length; // 作答時看了幾個提示
   if (it.pts) o.p = it.pts;
   if (!ok) { o.w = 1; o.sk = q.subj + ':' + q.skill; }
   o.h = qHash(q); return o;
@@ -8736,6 +8815,7 @@ function addLog(Q) {
   if (Q.sheet) { e.u = Q.sheet.uid; e.sn = Q.sheet.n; } else if (Q.uid) e.u = Q.uid;
   if (Q.kind === 'paper' && !Q.sheet) e.r = Q.range;
   if (Q.lvl) e.lv = Q.lvl;
+  if (Q.lim) e.tm = Q.lim; // 考前衝刺倒數幾分鐘
   m.log = trimLog((m.log || []).concat(e));
   if (isDone(e)) { const D = m.days = m.days || {}; D[dayOf(e.t)] = 1; for (const d of Object.keys(D).sort((a, b) => a - b).slice(0, -400)) delete D[d]; }
   return e.id;
@@ -8907,7 +8987,7 @@ function startSheet(uid, n) {
   const u = UIDX[S.subj + ':' + uid] || { name: uid };
   S.quiz = { kind: 'paper', range: 'sheet', sheet: { uid, n }, book: book(), subj: S.subj, mode: S.mode, items, i: 0, t0: Date.now(), secs: 0, done: false, confirm: false, units: [u.name], mins: Math.ceil(mins), noWrong };
   markSeen(S.quiz.items);
-  S.padOv = false; S.view = 'paper';
+  S.padOv = false; S.tup = false; S.view = 'paper';
 }
 function sheetDone(Q) {
   const m = prog(), key = Q.subj + ':' + Q.sheet.uid + ':' + Q.sheet.n, old = m.sheets[key] || {};
@@ -9039,13 +9119,18 @@ function leaks(q, t) {
   return R.some(r => { const n = nums(r).filter(x => !qn.has(x)); return n.length ? n.some(x => tn.has(x)) : r.length < 2 ? /[^\d]/.test(r) && t.includes(r) : t.includes(r); });
 }
 /* 課本重點裡和這題最像的一段，把會洩漏答案的字換成＿＿ */
-function noteTip(q) {
-  const n = noteOf(q.subj, q.skill); if (!n) return '';
-  const Q = pairs(q.q + (q.opts || []).join('')), stop = q.q;
-  let best = '', top = 1;
-  for (const p of n.paras) { const t = p.replace(/\[\[|\]\]/g, ''); let c = 0; for (const x of pairs(t)) if (Q.has(x)) c++; if (c > top) { top = c; best = t; } }
-  if (!best) return '';
-  const R = [].concat(q.type === 'choice' ? q.opts[q.ans] : q.type === 'open' ? [] : q.ans, q.type === 'choice' ? [] : q.accept || []).map(String);
+const plainPara = p => p.replace(/\[\[|\]\]/g, '');
+/* 一堆句子裡，和這一題用字最像的那一句（至少 min 組相同的兩個字） */
+function closest(q, list, min, more = '') {
+  const Q = pairs(q.q + (q.opts || []).join('') + more); let best = '', top = min - 1;
+  for (const t of list) { let c = 0; for (const x of pairs(t)) if (Q.has(x)) c++; if (c > top) { top = c; best = t; } }
+  return best;
+}
+function noteTip(q) { const n = noteOf(q.subj, q.skill); return n ? maskTip(q, closest(q, n.paras.map(plainPara), 2)) : ''; }
+function maskTip(q, best) {
+  if (!best) return ''; const stop = q.q;
+  const R = [].concat(q.type === 'choice' ? q.opts[q.ans] : q.type === 'open' ? (q.keys || []).flat() : q.ans, q.type === 'choice' ? [] : q.accept || []).map(String);
+  const color = /^(.)色$/.exec(R[0] || ''); if (color) best = best.split(color[1]).join('＿＿'); // 「變紅」也會說出答案「紅色」
   for (const r of R) for (let len = r.length; len >= Math.min(2, r.length) && len > 0; len--) for (let i = 0; i + len <= r.length; i++) { const w = r.slice(i, i + len); if (/^[\u4e00-\u9fffA-Za-z0-9ㄅ-ㄩˊˇˋ˙.]+$/.test(w) && !stop.includes(w) && best.includes(w)) best = best.split(w).join('＿＿'); }
   best = best.replace(/(＿＿[的、]?)+/g, '＿＿');
   return (best.match(/＿＿/g) || []).length > 3 || best.replace(/＿/g, '').length < 10 || leaks(q, best) ? '' : best;
@@ -9056,6 +9141,47 @@ function hintOf(q, a) {
   const t = [q.hint, m.hit, m.common, noteTip(q), q.subj === 'math' ? s0 : ''].find(x => x && !leaks(q, x));
   return t || (q.type === 'choice' ? '先把一定不對的選項刪掉，再把剩下的選項放回題目讀一次。' : '把題目再讀一次，圈出題目給的條件，看看漏了哪一個。');
 }
+/* 「看小老師提示」：還沒作答就可以按，一次給一步，不直接給答案。
+   第 1 步看懂題目 → 第 2 步想重點（數學是算式的前幾步） → 最後刪掉一個錯的選項。
+   it.hs＝已經看過的提示。考卷和複習卷不給提示。看提示後答對：得分照算，材料拿 1 個；相似題不算連續答對。 */
+const cleanName = n => String(n || '').replace(/^【.*?】/, '').replace(/（(選擇題|填充題|應用題)）$/, '');
+const FILLER = /^(先把題目的關鍵字圈出來|小心陷阱)/;
+function askTip(q) {
+  const t = String(q.q), sen = t.match(/[^。！？?]+[。！？?]*/g) || [t], ask = (sen.filter(x => /[？?]/.test(x)).pop() || '').replace(/^[」』）)\s]*(問：)?/, '').trim(), nm = cleanName(skillName(q));
+  if (q.tf) { const w = (t.match(/一定|全部|永遠|完全|只能|只有|所有|從來/) || [])[0]; return `是非題只要有一個地方不對，整句就是錯的。一段一段慢慢讀${w ? `，特別想一想「${w}」這兩個字對不對` : ''}。`; }
+  if (/短文〈|閱讀測驗〈/.test(t)) return '先看最後面問什麼，再回到短文，把有寫到答案的句子找出來。';
+  const neg = (ask.match(/不正確|不適合|不適當|不恰當|不符合|不屬於|不是|錯誤/) || [])[0];
+  if (neg && /哪/.test(ask) && q.type === 'choice') return `小心！題目裡有「${neg}」，先把這幾個字圈起來，不要選反了。`;
+  if (q.type === 'open') { const n = (q.keys || []).length; return n > 1 ? `這題要寫到 ${n} 個重點。先在心裡講一次，再寫下來。` : '先用自己的話在心裡講一次，再寫成完整的句子。'; }
+  if (q.fig) return '先看圖，把圖上的名稱和數字都看清楚，再看題目問什麼。';
+  if (sen.length > 1 && ask.length > 4 && ask.length < 60 && ask.length < t.length * .7) return `先弄清楚題目要問什麼：「${ask}」再把用得到的條件圈起來。`;
+  const h = nm && !leaks(q, nm) ? `這題和「${nm}」有關。` : '';
+  return h + (q.subj === 'math' && (q.type !== 'choice' || /\d/.test(t)) ? '先把題目給的數字和單位圈起來，想想要用哪一個方法。' : q.type === 'choice' ? '先不看選項，自己想想答案是什麼，再找最像的選項。' : '把整句話讀一次，想想空格要放什麼，前後才會通順。');
+}
+function hintSteps(q, it) {
+  const out = [askTip(q)], says = stepsOf(q).map(x => x.say || '');
+  if (q.hint) out.push(q.hint);
+  if (q.subj === 'math') {
+    for (const x of says) { if (leaks(q, x)) break; if (x && !FILLER.test(x)) out.push(x); if (out.length > 2) break; }
+    const c = missOf(q, null).common; if (c && out.length < 3) out.push('這種題目常見的錯誤：' + c);
+  } else {
+    const n = noteTip(q) || maskTip(q, closest(q, says, 3)); if (n) out.push(q.tf ? `課本重點：${n}和題目比一比，有沒有哪裡不一樣？` : '想想課本重點：' + n);
+    if (q.txt && q.type === 'fill' && !Array.isArray(q.ans)) { const L = new Set([q.ans].concat(q.accept || []).map(x => String(x).length)); if (L.size === 1) out.push(`答案有 ${[...L][0]} 個字。`); }
+  }
+  if (q.type === 'choice' && q.opts.length > 3 && it.o) for (const oi of it.o) { const x = `刪去法：(${ABC[it.o.indexOf(oi)]})「${q.opts[oi]}」不是答案，先把它刪掉，剩下的再比一比。`; if (oi !== q.ans && oi !== it.a1 && !leaks(q, x)) { out.push(x); break; } }
+  const H = [...new Set(out)].filter(x => x && (q.tf || !leaks(q, x))); // 是非題的提示本來就會提到「對、錯」
+  return H.length ? H : ['圈出題目的關鍵字，再想想上課學過的重點。'];
+}
+function nextHint(q, it) { const H = it.hs || []; return hintSteps(q, it).find(x => !H.includes(x) && x !== it.tip && !(x.startsWith('刪去法') && H.some(y => y.startsWith('刪去法')))); }
+const hintBtn = (it, q) => !it.ck && nextHint(q, it) ? `<button class="btn" data-a="hint">${it.tip || (it.hs || []).length ? '再給我一個提示' : `看${KIDS[S.kid].teacher}提示`}</button>` : '';
+/* 白話解析：先講為什麼，再把動畫教學的每一步寫成文字（自然、社會、國語是最相關的一段課本重點） */
+function plainHtml(q, open) {
+  const ex = q.explain || '', says = stepsOf(q).map(x => x.say || '').filter(x => x && !FILLER.test(x) && x !== ex);
+  let L = says;
+  if (q.subj !== 'math') { const n = noteOf(q.subj, q.skill), c = closest(q, (n ? n.paras.map(plainPara) : []).concat(says), 3, rightText(q) + ex); L = c && c !== ex ? [c] : []; }
+  if (!ex && !L.length) return '';
+  return `<div class="plain"><div class="ph"><b class="hand">白話解析</b><button class="btn" data-a="sayx">唸給我聽</button></div>${ex ? `<p>${esc(ex)}</p>` : ''}${L.length ? `<details ${open ? 'open' : ''}><summary>${q.subj === 'math' ? '一步一步看' : '課本重點'}</summary>${L.length > 1 ? `<ol>${L.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : `<p>${esc(L[0])}</p>`}</details>` : ''}</div>`;
+}
 /* 檢查一題：回傳 'tip' 先給提示、'ok' 一次就對、'fix' 看提示後答對、'no' 錯 */
 function tryItem(it, q) {
   const ok = check(q, it.a);
@@ -9065,7 +9191,12 @@ function tryItem(it, q) {
   it.ck = 2; it.r = true; return 'fix';
 }
 const sameAns = it => it.a1 !== undefined && !it.ck && same(it.a, it.a1);
-const tipHtml = (it, q, demo) => it.tip && !it.ck ? `<div class="tipbox" role="status"><div class="mascot sm">${mascotOf(S.kid)}</div><div><b class="hand">差一點點！看提示，再試一次。</b><p>${esc(it.tip)}</p>${demo ? `<button class="btn" data-a="tipdemo" style="min-height:44px">看動畫教學</button>` : ''}</div></div>` : '';
+const tipHtml = (it, q, demo) => {
+  const H = it.hs || []; if (it.ck || !(it.tip || H.length)) return '';
+  const end = H.length && !nextHint(q, it);
+  return `<div class="tipbox" role="status"><div class="mascot sm">${mascotOf(S.kid)}</div><div><b class="hand">${it.tip ? '差一點點！看提示，再試一次。' : KIDS[S.kid].teacher + '的提示'}</b>${it.tip ? `<p>${esc(it.tip)}</p>` : ''}
+    ${H.length ? `<ol class="hlist">${H.map((x, i) => `<li><i>第 ${i + 1} 步</i><span>${esc(x)}</span></li>`).join('')}</ol>` : ''}${end ? `<p>提示都看完了。還是想不出來，就先看動畫教學，再回來試試看。</p>` : ''}${demo && (it.tip || end) ? `<button class="btn" data-a="tipdemo" style="min-height:44px">看動畫教學</button>` : ''}</div></div>`;
+};
 
 /* ================= 小苗園（錯題本） =================
    錯題的題型就是一株小苗。0 發芽 → 連續答對 1 次長高 → 連續答對 2 次變花苞（已掌握）→ 隔天以後再答對一次就開花。
@@ -9243,7 +9374,7 @@ function vHome() {
   </div></section>
   <main><div class="wrap">
     <div class="card grid2">
-      <div><p class="lab">科目</p><div class="seg">${subjsOf(S.kid).map(s => `<button data-a="subj" data-v="${s}" aria-pressed="${S.subj === s}">${SUBJ[s]}</button>`).join('')}</div></div>
+      <div><p class="lab">科目</p><div class="seg">${subjsOf(S.kid).map(s => `<button data-a="subj" data-v="${s}" aria-pressed="${S.subj === s}" class="sjb-${s}">${SUBJ[s]}${K[s][S.grade] ? `<small class="vs">${VER[K[s][S.grade]]}版</small>` : ''}</button>`).join('')}</div></div>
       <div><p class="lab">年級</p><div class="seg">${[3, 4, 5, 6].map(g => `<button data-a="grade" data-v="${g}" aria-pressed="${S.grade === g}">${GN[g]}年級${g === K.now ? '<small>現在</small>' : ''}</button>`).join('')}</div></div>
       <div><p class="lab">教科書版本</p><div class="seg">${Object.keys(VER).map(v => `<button data-a="ver" data-v="${v}" aria-pressed="${S.ver === v}">${VER[v]}</button>`).join('')}</div>
         <p class="hint">${mapped ? `照你的表，${GN[S.grade]}年級${SUBJ[S.subj]}是${VER[mapped]}版。` : '表上沒有這個年級，請自己選版本。'}</p></div>
@@ -9321,21 +9452,21 @@ function vQuiz() {
   const left = Q.items.filter(x => !filled(x.a)).length;
   const showPad = Q.mode === 'pen' || S.padOn;
   return `<main><div class="wrap">
-    <div class="qbar"><span class="t hand" style="font-size:24px">${Q.kind === 'preview' ? esc(q.previewName || (UIDX[q.subj + ':' + q.unit] || {}).name || '預習') : Q.kind === 'ext' ? '擴充練習' : '單元複習' + (Q.lvl ? '・' + LVN[Q.lvl] : '')}</span><span class="pill">${q.teachOnce ? esc(unitOf(q).name.replace(/^.*?預習/, '').trim()) : (Q.kind === 'ext' ? bookName(unitOf(q).book || Q.book) : bookName(Q.book)) + SUBJ[Q.subj]}</span><span class="pill">第 ${Q.i + 1} / ${n} 題</span><span class="clock" id="clock">0 分 00 秒</span></div>
+    <div class="qbar"><span class="t hand" style="font-size:24px">${Q.kind === 'preview' ? esc(q.previewName || (UIDX[q.subj + ':' + q.unit] || {}).name || '預習') : Q.kind === 'ext' ? '擴充練習' : '快速練習' + (Q.lvl ? '・' + LVN[Q.lvl] : '')}</span>${q.teachOnce ? `<span class="pill">${esc(unitOf(q).name.replace(/^.*?預習/, '').trim())}</span>` : tagsOf(Q.subj, Q.kind === 'ext' ? unitOf(q).book || Q.book : Q.book, Q.kind === 'preview' ? '' : unitOf(q).name)}<span class="pill">第 ${Q.i + 1} / ${n} 題</span><span class="clock" id="clock">0 分 00 秒</span></div>
     <div class="dots">${Q.items.map((x, i) => `<button data-a="go" data-v="${i}" class="${filled(x.a) ? 'on' : ''}" aria-current="${i === Q.i}">${i + 1}</button>`).join('')}</div>
     <div class="qgrid ${showPad ? '' : 'one'}">
       <div class="card">
         <div class="row"><span class="pill">${typeName(q)}</span>${lvTag(q)}${extTag(q)}<span class="pill">${esc(skillName(q))}</span><span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">${Q.kind === 'ext' ? `<button class="btn" data-a="demo" data-v="${Q.i}" style="min-height:44px">動畫教學</button>` : ''}<button class="btn" data-a="read" style="min-height:44px">唸題目</button></span></div>
         <p class="qtext">${esc(q.q)}</p>${figHtml(q)}
         ${answerArea(q, it, false, Q.mode)}
-        ${tipHtml(it, q, stepsOf(q).length && !q.remix)}${it.ck ? `<div class="feedback ${it.ck < 3 ? 'ok' : 'bad'}" role="status"><div class="mascot sm">${mascotOf(S.kid)}</div><div><b class="hand" style="font-size:24px">${['', '答對了，一次就對！', '看提示後答對了，很棒！', '沒關係，先看解析，下一題再加油。'][it.ck]}</b>${it.ck === 3 ? `<p style="margin:4px 0">正確答案：<b>${esc(rightText(q))}</b></p>${missHtml(q, it.a)}` : ''}<p style="margin:4px 0">${esc(q.explain || '')}</p></div></div>` : ''}
+        ${tipHtml(it, q, stepsOf(q).length && !q.remix)}${it.ck ? `<div class="feedback ${it.ck < 3 ? 'ok' : 'bad'}" role="status"><div class="mascot sm">${mascotOf(S.kid)}</div><div><b class="hand" style="font-size:24px">${['', '答對了，一次就對！', '看提示後答對了，很棒！', '沒關係，先看解析，下一題再加油。'][it.ck]}</b>${it.ck === 3 ? `<p style="margin:4px 0">正確答案：<b>${esc(rightText(q))}</b></p>${missHtml(q, it.a)}` : ''}${it.ck === 1 ? `<p style="margin:4px 0">${esc(q.explain || '')}</p>` : ''}</div></div>${it.ck > 1 ? plainHtml(q, it.ck === 3) : ''}` : ''}
         <div class="navrow">
-          <button class="btn" data-a="prev" ${Q.i ? '' : 'disabled'}>上一題</button><span class="sp"></span>
+          <button class="btn" data-a="prev" ${Q.i ? '' : 'disabled'}>上一題</button>${hintBtn(it, q)}<span class="sp"></span>
           ${it.ck ? '' : `<button class="btn pri" data-a="qcheck" id="qchk" ${filled(it.a) && !sameAns(it) ? '' : 'disabled'}>${it.tip ? '再檢查一次' : '檢查答案'}</button>`}
           ${Q.i < n - 1 ? `<button class="btn ${it.ck ? 'pri' : ''}" data-a="next">下一題</button>` : ''}
           <button class="btn ${Q.i === n - 1 && (it.ck || !filled(it.a)) ? 'warn' : ''}" data-a="submit">交卷</button>
         </div>
-        ${it.ck || it.tip ? '' : `<p class="hint">寫完按「檢查答案」。${canRetry(q) ? '第一次答錯會給提示，可以再試一次。' : ''}</p>`}
+        ${it.ck || it.tip ? '' : `<p class="hint">卡住了可以先看提示。寫完按「檢查答案」。${canRetry(q) ? '第一次答錯會給提示，可以再試一次。' : ''}</p>`}
         ${Q.confirm ? `<div class="feedback bad"><div><b>還有 ${left} 題沒寫，確定要交卷嗎？</b><div class="navrow"><button class="btn warn" data-a="submit2">確定交卷</button><button class="btn" data-a="nosubmit">回去寫</button></div></div></div>` : ''}
         ${Q.mode === 'key' ? `<p class="hint"><button class="btn" data-a="padtoggle" style="min-height:44px">${S.padOn ? '收起草稿紙' : '打開草稿紙'}</button></p>` : ''}
       </div>
@@ -9371,14 +9502,15 @@ function vPaper() {
   return `<main><div class="wrap wide"><div class="paperwrap ${two ? 'two' : ''}">
     <article class="paper">
       <h2 class="ptitle">${S.today.year} 學年度${TERMS[Q.book.slice(-1)].name}　${GN[g]}年級${SUBJ[Q.subj]}　${Q.sheet ? (isWrongSheet(Q.sheet.n) ? '單元錯題卷' : `單元複習卷・第 ${Q.sheet.n} 張`) : RANGE[Q.range] + '模擬考卷' + (Q.lvl ? '・' + LVN[Q.lvl] : '')}</h2>${Q.noWrong ? '<p class="hint" style="text-align:center">前三張沒有錯題，太厲害了！這張改出整個單元的挑戰題。</p>' : ''}
-      <div class="pinfo"><span>${VER[v]}版</span><span>範圍：${Q.units.map(esc).join('、')}</span><span>姓名：<b>${esc(S.kid)}</b></span><span>時間：<b id="clock">0 分 00 秒</b>${Q.sheet ? `（建議 ${TIME_LIMIT} 分鐘內）` : ''}</span><span class="scorebox">得分：　　</span></div>
+      <div class="pinfo"><span>${VER[v]}版</span><span>範圍：${Q.units.map(esc).join('、')}</span><span>姓名：<b>${esc(S.kid)}</b></span><span>${Q.lim ? `限時：<b>${Q.lim} 分鐘</b>` : '時間：<b id="clock">0 分 00 秒</b>'}${Q.sheet ? `（建議 ${TIME_LIMIT} 分鐘內）` : ''}</span><span class="scorebox">得分：　　</span></div>
       ${body}
       <div class="navrow"><span class="sp"></span><button class="btn warn" data-a="submit">寫完了，交卷</button></div>
     </article>
     <aside class="card-ans" data-tab="${kb && S.cardTab === 'kb' ? 'kb' : 'card'}">
+      ${Q.lim ? `<div class="cdown" id="cdown" role="timer">還剩 <b>${Q.lim}:00</b></div>` : ''}
       <h3>答案卡 <small>已作答 <b>${done}</b> / ${Q.items.length} 題</small></h3>
       ${kb ? `<div class="cardtabs"><button data-a="cardtab" data-v="card">選擇題塗卡</button><button data-a="cardtab" data-v="kb">填充題鍵盤</button></div>` : ''}
-      ${cn ? `<div class="bubs cbox" style="--r:${two ? Math.ceil(cn / 2) : cn};--rest:${(kb ? 210 : 158) + (Q.confirm ? 110 : 0)}px">${card}</div>` : '<p class="hint cbox">這份考卷沒有選擇題。</p>'}
+      ${cn ? `<div class="bubs cbox" style="--r:${two ? Math.ceil(cn / 2) : cn};--rest:${(kb ? 210 : 158) + (Q.confirm ? 110 : 0) + (Q.lim ? 52 : 0)}px">${card}</div>` : '<p class="hint cbox">這份考卷沒有選擇題。</p>'}
       ${kb ? `<div class="kbox"><p class="hint" style="margin:0">先點考卷上的答案格，再按鍵盤。</p>${keypad()}</div>` : ''}
       ${Q.confirm ? `<div class="feedback bad"><div><b>還有 ${left} 題沒寫，確定要交卷嗎？</b><div class="navrow"><button class="btn warn" data-a="submit2">確定交卷</button><button class="btn" data-a="nosubmit">回去寫</button></div></div></div>` : `<div class="navrow"><button class="btn padbtn" data-a="padov">草稿紙</button><button class="btn warn" data-a="submit">交卷</button></div>`}
     </aside>
@@ -9390,10 +9522,11 @@ function vResult() {
   const Q = S.quiz, n = Q.items.length, p = Q.score ?? Math.round(Q.ok / n * 100), K = KIDS[S.kid];
   const msg = p === 100 ? '全部答對，太厲害了！' : p >= 80 ? '很棒！把錯的幾題再練一下就更穩了。' : p >= 60 ? '不錯喔！我們一起把錯題看懂。' : '沒關係，先看動畫教學，再練相似題，一定會進步！';
   return `<main><div class="wrap">
+    <div class="tags" style="margin-bottom:12px"><b class="hand" style="font-size:24px">${esc(logName({ kd: Q.sheet ? 'sheet' : Q.kind, sj: Q.subj, u: Q.sheet ? Q.sheet.uid : Q.uid, sn: Q.sheet && Q.sheet.n, r: Q.range, lv: Q.lvl }))}</b>${tagsOf(Q.subj, Q.book)}</div>
     <div class="card score">
       <div class="ring" style="--p:${p}"><b>${p}<small> 分</small></b></div>
       <div><div class="say"><div class="mascot sm">${mascotOf(S.kid)}</div><div class="bubble hand" style="font-size:22px">${msg}</div></div>
-        <div class="figs"><div><b>${Q.ok} / ${n}</b><span>答對題數</span></div><div><b>${p}%</b><span>答對率</span></div><div><b>${mmss(Q.secs)}</b><span>花費時間</span></div><div><b>${STAR}+${Q.stars}</b><span>獲得星星</span></div></div>${Q.fix ? `<p style="margin:10px 0 0">得分算第一次的答案。另外有 <b>${Q.fix}</b> 題看提示後自己訂正好了，很棒！</p>` : ''}</div>
+        <div class="figs"><div><b>${Q.ok} / ${n}</b><span>答對題數</span></div><div><b>${p}%</b><span>答對率</span></div><div><b>${mmss(Q.secs)}</b><span>花費時間</span></div><div><b>${STAR}+${Q.stars}</b><span>獲得星星</span></div></div>${Q.fix ? `<p style="margin:10px 0 0">得分算第一次的答案。另外有 <b>${Q.fix}</b> 題看提示後自己訂正好了，很棒！</p>` : ''}${Q.lim ? `<p style="margin:10px 0 0">${limText(Q)}</p>` : ''}</div>
     </div>
     ${streakDone(Q)}
     ${Q.got ? `<div class="card towncard" style="grid-template-columns:minmax(0,1fr) auto"><div class="row"><b class="hand" style="font-size:22px">拿到蓋小鎮的材料</b>${gotHtml(Q.subj, Q.got)}${Q.fl ? gotHtml('fl', Q.fl) : ''}</div><button class="btn pri" data-a="town">去小鎮</button></div>` : ''}
@@ -9406,8 +9539,8 @@ function vResult() {
     ${Q.items.map((it, i) => { const q = rq(it); return `<div class="item ${it.ok ? '' : it.r ? 'fixd' : 'bad'}">
       <h3><span class="mark ${it.ok ? 'ok' : it.r ? 'fix' : 'bad'}">${it.ok ? '對' : it.r ? '訂' : '錯'}</span><span>${i + 1}. ${lvTag(q)}${extTag(q)} ${esc(q.q)}${it.pts ? `<span class="pts" style="color:var(--mute)">（${it.pts} 分）</span>` : ''}</span></h3>
       <p>${it.a1 !== undefined ? '第一次的答案' : '你的答案'}：<b>${esc(ansText(q, it.a1 !== undefined ? it.a1 : it.a))}</b>${it.r ? '　看提示後訂正好了' : ''}${it.ok ? '' : `　正確答案：<b style="color:var(--ok)">${esc(rightText(q))}</b>`}</p>
-      ${it.hint ? '<p class="hint" style="margin:0">作答時看過動畫教學</p>' : ''}${it.ok && (Q.kind === 'ext' || (Q.kind === 'paper' && !Q.sheet)) ? `<div class="navrow"><button class="btn" data-a="anim" data-v="${i}">看動畫教學</button></div>` : ''}
-      ${it.ok ? '' : `${missHtml(q, it.a1 !== undefined ? it.a1 : it.a)}<p class="ex">${esc(q.explain || '')}</p>
+      <p class="hint" style="margin:0">${[Q.sheet ? '' : '單元：' + esc(unitOf(q).name || ''), '題型：' + esc(cleanName(skillName(q))), it.hint ? '作答時看過動畫教學' : '', (it.hs || []).length ? `作答時看了 ${it.hs.length} 個提示` : ''].filter(x => x && x !== '單元：').join('　｜　')}</p>${it.ok && (Q.kind === 'ext' || (Q.kind === 'paper' && !Q.sheet)) ? `<div class="navrow"><button class="btn" data-a="anim" data-v="${i}">看動畫教學</button></div>` : ''}
+      ${it.ok ? '' : `${missHtml(q, it.a1 !== undefined ? it.a1 : it.a)}${plainHtml(q, false)}
       <div class="navrow"><button class="btn pri" data-a="anim" data-v="${i}">看動畫教學</button><button class="btn" data-a="sim" data-v="${esc(q.subj + ':' + q.skill)}">再練一題相似題</button>
       ${!it.r && (q.type === 'open' || q.txt) ? `<button class="btn" data-a="fix" data-v="${i}">家長改判：算答對</button>` : ''}</div>`}
     </div>`; }).join('')}
@@ -9418,7 +9551,7 @@ function vPrac() {
   const P = S.prac, it = P.it, q = rq(it), w = me().wb[P.key] || { streak: 0 }, K = KIDS[S.kid], R = P.res;
   const has = filled(it.a);
   return `<main><div class="wrap">
-    <div class="qbar"><span class="t hand" style="font-size:24px">${w.done ? '幫花苞澆水' : '幫小苗澆水'}・相似題加強</span><span class="pill">${esc(skillName(q))}</span>
+    <div class="qbar"><span class="t hand" style="font-size:24px">${w.done ? '幫花苞澆水' : '幫小苗澆水'}・相似題加強</span>${tagsOf(q.subj, unitOf(q).book || w.book, unitOf(q).name)}<span class="pill">${esc(skillName(q))}</span>
       <span class="pill">連續答對 <span class="streak">${[0, 1].map(i => `<i class="${w.streak > i ? 'on' : ''}"></i>`).join('')}</span> ${Math.min(w.streak, 2)} / 2</span></div>
     <div class="qgrid ${S.mode === 'pen' || S.padOn ? '' : 'one'}">
       <div class="card">
@@ -9430,9 +9563,9 @@ function vPrac() {
             <b class="hand" style="font-size:24px">${R.bloom ? '開花了！這朵花會種在你的小鎮。' : R.mastered ? '連續答對兩次，這個題型「已掌握」！' : R.fix ? '看提示後答對了！再練一題，小苗就會長高。' : R.ok ? '答對了！' : '這題還要再想想。'}</b>
             ${R.gained ? `<p style="margin:4px 0">${STAR} +${R.gained}${R.mastered ? '，還得到一枚徽章！' : ''}　${R.got ? gotHtml(q.subj, R.got) : ''}${R.bloom ? ' ' + gotHtml('fl', 1) : ''}</p>` : ''}${R.mastered ? '<p style="margin:4px 0"><b>長出花苞了，明天再來澆水就會開花。</b></p>' : R.wait ? '<p style="margin:4px 0">花苞明天才會開花，明天再來澆水喔。</p>' : ''}
             ${R.ok || R.fix ? '' : `<p style="margin:4px 0">正確答案：<b>${esc(rightText(q))}</b></p>${missHtml(q, it.a)}`}
-            <p style="margin:4px 0">${esc(q.explain || '')}</p></div></div>${R.ok || R.fix ? '' : noteHtml(q.subj, q.skill)}
+            ${R.ok ? `<p style="margin:4px 0">${esc(q.explain || '')}</p>` : ''}</div></div>${R.ok ? '' : plainHtml(q, !R.fix)}${R.ok || R.fix ? '' : noteHtml(q.subj, q.skill)}
           <div class="navrow">${R.mastered || R.bloom || R.wait ? (R.bloom ? '<button class="btn pri" data-a="town">去小鎮看花</button>' : '') : '<button class="btn pri" data-a="sim" data-v="' + esc(P.key) + '">再練一題相似題</button>'}<button class="btn" data-a="animq">看動畫教學</button><span class="sp"></span>${P.from === 'result' ? '<button class="btn" data-a="back">回成績單</button>' : ''}<button class="btn" data-a="wb">回小苗園</button></div>`
-        : `<div class="navrow"><button class="btn pri" data-a="psubmit" ${has && !sameAns(it) ? '' : 'disabled'} id="psub">${it.tip ? '再試一次' : '送出答案'}</button><button class="btn" data-a="animq">先看動畫教學</button>
+        : `<div class="navrow"><button class="btn pri" data-a="psubmit" ${has && !sameAns(it) ? '' : 'disabled'} id="psub">${it.tip ? '再試一次' : '送出答案'}</button>${hintBtn(it, q)}<button class="btn" data-a="animq">先看動畫教學</button>
             ${S.mode === 'key' ? `<button class="btn" data-a="padtoggle">${S.padOn ? '收起草稿紙' : '打開草稿紙'}</button>` : ''}</div>`}
       </div>
       ${S.mode === 'pen' || S.padOn ? padBox() : ''}
@@ -9562,7 +9695,7 @@ function recList(rec, sj) {
   if (!L.length) return `<div class="card"><p style="margin:0">${sj ? SUBJ[sj] : ''}還沒有作答紀錄。小朋友交卷以後，每一題的答案和得分就會出現在這裡。</p><p class="hint">這個功能是新加的，以前做過的只留下「錯題題型」和「複習卷成績」。</p></div>`;
   return L.slice(0, S.pmax).map(e => {
     const c = scoreOf(rec, e), open = S.popen === e.id, pr = e.kd === 'prac';
-    return `<div class="card"><div class="recrow"><div><p class="hint">${dateText(e.t)}${e.sec ? '・花了 ' + mmss(e.sec) : ''}</p><h3>${e.bk ? bookName(e.bk) : ''}${SUBJ[e.sj]}　${esc(logName(e))}</h3>
+    return `<div class="card"><div class="recrow"><div><p class="hint">${dateText(e.t)}${e.sec ? '・花了 ' + mmss(e.sec) : ''}${e.tm ? `（限時 ${e.tm} 分鐘${e.sec > e.tm * 60 ? '，超過時間' : ''}）` : ''}</p><h3>${e.bk ? bookName(e.bk) : ''}${SUBJ[e.sj]}　${esc(logName(e))}</h3>
         <p>答對 ${e.ok + c.fixed} / ${e.n} 題${c.bad ? `，錯 ${c.bad} 題${c.learned ? `（${[c.hinted ? `${c.hinted} 題看提示後自己訂正` : '', c.learned - c.hinted ? `${c.learned - c.hinted} 題的題型後來練會了` : ''].filter(Boolean).join('，')}）` : ''}` : '，沒有錯題'}</p></div>
       ${pr ? '' : `<div class="rs">${c.now} 分${c.fixed ? `<small>原本 ${c.first} 分，家長改判 ${c.fixed} 題</small>` : ''}${c.learned ? `<small class="up">訂正後 ${c.after} 分</small>` : ''}</div>`}</div>
       <div class="navrow"><button class="btn ${open ? '' : 'pri'}" data-a="popen" data-v="${e.id}" aria-expanded="${open}">${open ? '收起來' : c.bad || c.fixed ? '看錯題' : '看題目'}</button></div>
@@ -9575,7 +9708,7 @@ function recDetail(rec, e, c) {
     let q = null; try { q = rq(x); } catch (err) {}
     const ok = !x.w || x.f, st = !x.w ? '' : x.f ? '<span class="pill">家長改判：算對</span>' : x.r ? '<span class="pill">看提示後答對</span>' : learned(rec, e, x) ? '<span class="pill">後來練會了</span>' : '<span class="pill">還要加強</span>';
     if (!q || qHash(q) !== x.h) { const [s, sk] = (x.sk || x.g || '').split(':'); return `<div class="item ${ok ? '' : 'bad'}"><h3><span class="mark ${ok ? 'ok' : 'bad'}">${ok ? '對' : '錯'}</span><span>${i + 1}. ${esc(((BANK[s] || EMPTY).skills[sk] || {}).name || '題目')}</span></h3><p>這一題的題庫後來更新過，看不到當時的題目。${st}</p></div>`; }
-    return `<div class="item ${ok ? '' : 'bad'}"><h3><span class="mark ${ok ? 'ok' : 'bad'}">${ok ? '對' : '錯'}</span><span>${i + 1}. ${lvTag(q)} ${esc(q.q)}${x.p ? `<span class="pts" style="color:var(--mute)">（${x.p} 分）</span>` : ''}</span></h3>${figHtml(q)}
+    return `<div class="item ${ok ? '' : 'bad'}"><h3><span class="mark ${ok ? 'ok' : 'bad'}">${ok ? '對' : '錯'}</span><span>${i + 1}. ${lvTag(q)} ${esc(q.q)}${x.p ? `<span class="pts" style="color:var(--mute)">（${x.p} 分）</span>` : ''}${x.n ? ` <span class="pill">看了 ${x.n} 個提示</span>` : ''}</span></h3>${figHtml(q)}
       <p>${esc(S.pk)} 的答案：<b>${esc(ansText(q, x.a ?? null))}</b>${x.w ? `　正確答案：<b style="color:var(--ok)">${esc(rightText(q))}</b>` : ''}</p>
       ${x.w ? `<p>${st}　<span class="pill">${esc(skillName(q))}</span></p>${x.f ? '' : missHtml(q, x.a ?? null)}<p class="ex">${esc(q.explain || '')}</p><div class="navrow"><button class="btn" data-a="panim" data-v="${e.id}|${i}">看動畫教學</button></div>` : ''}</div>`; }).join('')}</div>`;
 }
@@ -9640,6 +9773,8 @@ function render() {
   else h += ({ home: vHome, quiz: vQuiz, paper: vPaper, result: vResult, prac: vPrac, wb: vWB, closet: vCloset, town: vTown }[S.view] || vHome)();
   maybeTeach();
   if (PIN) h += vPin();
+  else if (S.tup && S.kid && S.view === 'paper' && S.quiz && !S.quiz.done) h += vTimeUp();
+  else if (S.exam && S.kid && S.view === 'home') h += vExamSet();
   else if (S.anim) h += vAnim();
   else if (S.note) h += vNote();
   else if (S.reset) h += vReset();
@@ -9657,8 +9792,8 @@ function render() {
   initPad();
   clearInterval(tick);
   if ((S.view === 'quiz' || S.view === 'paper') && S.quiz && !S.quiz.done) {
-    const up = () => { const c = $('#clock'); if (c) c.textContent = mmss(Math.round((Date.now() - S.quiz.t0) / 1000)); };
-    up(); tick = setInterval(up, 1000);
+    const up = () => { const c = $('#clock'); if (c) c.textContent = mmss(Math.round((Date.now() - S.quiz.t0) / 1000)); countDown(); };
+    tick = setInterval(up, 1000); up();
   }
   try { window.claude?.hot?.snapshot?.(() => S); } catch (e) {}
 }
@@ -9708,6 +9843,8 @@ document.addEventListener('click', e => {
     case 'tsubj': S.lot = null; S.subj = v; S.grade = KIDS[S.kid].now; S.termPick = S.rangePick = null; S.ver = KIDS[S.kid][v][S.grade] || S.ver; S.view = 'home'; window.scrollTo(0, 0); break;
     case 'qcheck': { const q = rq(it); if (!filled(it.a) || it.ck || sameAns(it)) return; const r = tryItem(it, q); if (r === 'tip' && q.type === 'choice') it.a = null; S.quiz.confirm = false; render(); if (r === 'ok') burst(5); return; }
     case 'tipdemo': it.hint = true; openAnim(demoOf(it)); return;
+    case 'hint': { if (!it || it.ck || (S.view === 'prac' && S.prac.res)) return; const x = nextHint(rq(it), it); if (!x) return; it.hs = (it.hs || []).concat(x); render(); const L = $('.hlist li:last-child'); if (L) L.scrollIntoView({ block: 'nearest' }); return; }
+    case 'sayx': say([...t.closest('.plain').querySelectorAll('p,li')].map(x => x.textContent).join('。')); return;
     case 'closet': S.view = 'closet'; S.anim = null; window.scrollTo(0, 0); break;
     case 'sheet': { const [u, n] = v.split('|'); if (!sheetOpen(S.subj, u, +n)) break; startSheet(u, +n); window.scrollTo(0, 0); break; }
     case 'buy': buyItem(v); break;
@@ -9729,7 +9866,11 @@ document.addEventListener('click', e => {
     case 'reset': if (S.parent && !S.kid) askReset(v); return;
     case 'resetno': if (e.target !== t && t.classList.contains('ov')) return; S.reset = null; break;
     case 'resetyes': if (S.parent && S.reset === v) doReset(v); return;
-    case 'exam': startExam(v); window.scrollTo(0, 0); break;
+    case 'exam': S.exam = { r: v, lim: S.lim ?? 50 }; break;
+    case 'examlim': S.exam.lim = S.lim = +v; break;
+    case 'examx': if (e.target !== t && t.classList.contains('ov')) return; S.exam = null; break;
+    case 'examgo': { const X = S.exam; S.exam = null; startExam(X.r, X.lim); window.scrollTo(0, 0); break; }
+    case 'overtime': S.tup = false; S.quiz.over = true; break;
     case 'ppick': { const [i, oi] = v.split(':').map(Number); S.quiz.items[i].a = oi; S.quiz.confirm = false; S.cardTab = 'card'; break; }
     case 'cardtab': cardTab(v); return;
     case 'padov': S.padOv = !S.padOv; break;
@@ -9740,7 +9881,7 @@ document.addEventListener('click', e => {
     case 'submit': { const left = S.quiz.items.filter(x => !filled(x.a)).length; if (left && S.view === 'paper') { S.quiz.confirm = true; render(); const c = $('.card-ans .feedback'); if (c) c.scrollIntoView({ block: 'nearest' }); return; } if (left) S.quiz.confirm = true; else grade(); window.scrollTo(0, 0); break; }
     case 'submit2': grade(); window.scrollTo(0, 0); break;
     case 'nosubmit': S.quiz.confirm = false; break;
-    case 'again': { const Q = S.quiz; if (Q.sheet) startSheet(Q.sheet.uid, Q.sheet.n); else if (Q.kind === 'paper') { S.lvl = Q.lvl || 0; startExam(Q.range); } else if (Q.kind === 'ext') startExt(Q.ext); else { if (Q.kind === 'unit') S.lvl = Q.lvl || 0; startQuiz(Q.kind, Q.uid); } window.scrollTo(0, 0); break; }
+    case 'again': { const Q = S.quiz; if (Q.sheet) startSheet(Q.sheet.uid, Q.sheet.n); else if (Q.kind === 'paper') { S.lvl = Q.lvl || 0; startExam(Q.range, Q.lim); } else if (Q.kind === 'ext') startExt(Q.ext); else { if (Q.kind === 'unit') S.lvl = Q.lvl || 0; startQuiz(Q.kind, Q.uid); } window.scrollTo(0, 0); break; }
     case 'read': { const q = rq(it); say(q.q + (q.type === 'choice' ? '。選項有：' + it.o.map((oi, n) => ABC[n] + '，' + q.opts[oi]).join('。') : '')); return; }
     case 'key': {
       let inp = LASTIN && document.body.contains(LASTIN) ? LASTIN : document.querySelector('.ain:not([disabled])'); if (!inp) return;
@@ -9794,7 +9935,7 @@ document.addEventListener('keydown', e => {
     else if (e.key === 'Escape') { PIN = null; render(); }
     return;
   }
-  if (e.key === 'Escape' && (S.anim || S.tlist || S.reset || S.settings || S.lot)) { if (S.anim) S.anim = null; else S.tlist = S.reset = S.settings = S.lot = null; render(); }
+  if (e.key === 'Escape' && (S.anim || S.tlist || S.reset || S.settings || S.lot || S.exam)) { if (S.anim) S.anim = null; else S.tlist = S.reset = S.settings = S.lot = S.exam = null; render(); }
   if (S.anim && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { const n = S.anim.i + (e.key === 'ArrowRight' ? 1 : -1); if (n >= 0 && n < S.anim.steps.length) { S.anim.i = n; render(); } }
 });
 
