@@ -165,6 +165,7 @@ canvas#pad{width:100%;height:380px;display:block;background:light-dark(#fffef9,#
 .note{font-size:14px;color:var(--mute);margin-top:22px}
 /* 考卷 */
 .paperwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+.paperwrap.two{grid-template-columns:minmax(0,1fr) 370px}.wrap.wide{max-width:1280px}
 .paper{background:light-dark(#fff,#1a1e22);border:2px solid var(--line);border-radius:8px;padding:28px clamp(16px,4vw,44px);box-shadow:0 8px 24px rgb(0 0 0/.08)}
 .paper .ptitle{text-align:center;font-size:clamp(24px,3.4vw,32px)}
 .paper .pinfo{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:center;border-bottom:3px double var(--ink);padding:10px 0 12px;margin-bottom:8px;font-size:17px}
@@ -179,13 +180,22 @@ canvas#pad{width:100%;height:380px;display:block;background:light-dark(#fffef9,#
 .popts button{border:0;background:none;padding:6px 8px;border-radius:10px;font-size:19px;text-align:left;min-height:44px}
 .popts button[aria-pressed=true]{background:var(--kid2);outline:2px solid var(--kid)}
 .pq .area{margin:8px 0 0 34px}
-.card-ans{position:sticky;top:12px;background:var(--card);border-radius:18px;padding:14px}
-.card-ans h3{margin-bottom:8px}
-.bub{display:grid;grid-template-columns:48px repeat(4,minmax(0,1fr));gap:6px;align-items:center;margin-bottom:6px}
+.card-ans{position:sticky;top:12px;background:var(--card);border-radius:18px;padding:12px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);display:flex;flex-direction:column}
+.card-ans>*{flex:none}
+.card-ans h3{margin-bottom:6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card-ans h3 small{font:400 15px "Noto Sans TC",sans-serif}
+.card-ans .navrow{margin-top:10px}.card-ans .navrow .btn{flex:1;padding:0 10px}
+/* 答案卡：格子高度跟著螢幕縮小，整張都看得到；真的放不下時才在卡片裡面捲動 */
+.card-ans .bubs{flex:0 1 auto;min-height:84px;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--r),auto);grid-auto-columns:minmax(0,1fr);gap:6px 12px;--bh:clamp(28px,calc((100dvh - var(--rest,200px))/var(--r) - 6px),44px)}
+.card-ans .cardtabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.card-ans .cardtabs button{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:16px}
+.card-ans[data-tab=card] .cardtabs [data-v=card],.card-ans[data-tab=kb] .cardtabs [data-v=kb]{border-color:var(--kid);background:var(--kid2);font-weight:700}
+.card-ans .keypad{margin-top:8px}
+.bub{display:grid;grid-template-columns:36px repeat(4,minmax(0,1fr));gap:4px;align-items:center}
 .bub b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}
 .pill.ext{background:#ff7a45;color:#fff;font-weight:700}
 .pill.lv1,.pill.lv2,.pill.lv3{color:#fff;font-weight:700}.pill.lv1{background:#2b7d4f}.pill.lv2{background:#2f5fb3}.pill.lv3{background:#a8327d}
-.bub button{height:44px;border-radius:50%;border:2px solid var(--mute);background:var(--bg);font-weight:700;font-size:16px;max-width:44px;width:100%;justify-self:center}
+.bub button{height:var(--bh);padding:0;border-radius:22px;border:2px solid var(--mute);background:var(--bg);font-weight:700;font-size:16px;max-width:44px;width:100%;justify-self:center}
 .bub button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .blanks{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:22px}
 .blanks input{width:110px;text-align:center;font:500 24px "Noto Sans TC",sans-serif;padding:8px;border-radius:12px;border:2px solid var(--kid);background:var(--bg);color:var(--ink)}
@@ -203,7 +213,8 @@ mark:hover{background:#ffe066}
 .funbox{background:var(--kid2);border-radius:14px;padding:10px 14px;margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .funbox span{flex:1 1 220px;font-family:"LXGW WenKai TC",sans-serif;font-size:20px}
 .fab{position:fixed;right:16px;bottom:16px;z-index:10;box-shadow:0 6px 16px rgb(0 0 0/.2)}
-@media(max-width:900px){.paperwrap{grid-template-columns:minmax(0,1fr)}.card-ans{position:static}}
+@media(min-width:901px){.fab.infab{display:none}.card-ans[data-tab=card] .kbox,.card-ans[data-tab=kb] .cbox{display:none}}
+@media(max-width:900px){.paperwrap,.paperwrap.two{grid-template-columns:minmax(0,1fr)}.card-ans{position:static;max-height:none}.card-ans .bubs{--bh:44px}.card-ans .cardtabs,.card-ans .padbtn{display:none}}
 @media(max-width:600px){.popts,.pq .area{margin-left:0}.pq .paren{min-width:34px}.pq .qt{font-size:19px}}
 /* 等級・零食・衣櫥 */
 .lvcard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center}
@@ -9270,22 +9281,23 @@ function vPaper() {
     });
   }
   const done = Q.items.filter(x => filled(x.a)).length, left = Q.items.length - done;
-  return `<main><div class="wrap"><div class="paperwrap">
+  const kb = Q.mode === 'key' && Q.items.some(x => rq(x).type !== 'choice'), two = cn > 10;
+  return `<main><div class="wrap wide"><div class="paperwrap ${two ? 'two' : ''}">
     <article class="paper">
       <h2 class="ptitle">${S.today.year} 學年度${TERMS[Q.book.slice(-1)].name}　${GN[g]}年級${SUBJ[Q.subj]}　${Q.sheet ? (isWrongSheet(Q.sheet.n) ? '單元錯題卷' : `單元複習卷・第 ${Q.sheet.n} 張`) : RANGE[Q.range] + '模擬考卷' + (Q.lvl ? '・' + LVN[Q.lvl] : '')}</h2>${Q.noWrong ? '<p class="hint" style="text-align:center">前三張沒有錯題，太厲害了！這張改出整個單元的挑戰題。</p>' : ''}
       <div class="pinfo"><span>${VER[v]}版</span><span>範圍：${Q.units.map(esc).join('、')}</span><span>姓名：<b>${esc(S.kid)}</b></span><span>時間：<b id="clock">0 分 00 秒</b>${Q.sheet ? `（建議 ${TIME_LIMIT} 分鐘內）` : ''}</span><span class="scorebox">得分：　　</span></div>
       ${body}
       <div class="navrow"><span class="sp"></span><button class="btn warn" data-a="submit">寫完了，交卷</button></div>
     </article>
-    <aside class="card-ans">
-      <h3>答案卡</h3>
-      ${cn ? `<p class="hint" style="margin:0 0 8px">選擇題可以在這裡塗卡，也可以直接點考卷上的選項。</p>${card}` : '<p class="hint">這份考卷沒有選擇題。</p>'}
-      <p style="margin:10px 0">已作答 <b>${done}</b> / ${Q.items.length} 題</p>
-      ${Q.mode === 'key' && Q.items.some(x => rq(x).type !== 'choice') ? `<p class="hint" style="margin:0">填充題：先點答案格，再按鍵盤。</p>${keypad()}` : ''}
-      ${Q.confirm ? `<div class="feedback bad"><div><b>還有 ${left} 題沒寫，確定要交卷嗎？</b><div class="navrow"><button class="btn warn" data-a="submit2">確定交卷</button><button class="btn" data-a="nosubmit">回去寫</button></div></div></div>` : `<div class="navrow"><button class="btn warn" data-a="submit" style="flex:1">交卷</button></div>`}
+    <aside class="card-ans" data-tab="${kb && S.cardTab === 'kb' ? 'kb' : 'card'}">
+      <h3>答案卡 <small>已作答 <b>${done}</b> / ${Q.items.length} 題</small></h3>
+      ${kb ? `<div class="cardtabs"><button data-a="cardtab" data-v="card">選擇題塗卡</button><button data-a="cardtab" data-v="kb">填充題鍵盤</button></div>` : ''}
+      ${cn ? `<div class="bubs cbox" style="--r:${two ? Math.ceil(cn / 2) : cn};--rest:${(kb ? 210 : 158) + (Q.confirm ? 110 : 0)}px">${card}</div>` : '<p class="hint cbox">這份考卷沒有選擇題。</p>'}
+      ${kb ? `<div class="kbox"><p class="hint" style="margin:0">先點考卷上的答案格，再按鍵盤。</p>${keypad()}</div>` : ''}
+      ${Q.confirm ? `<div class="feedback bad"><div><b>還有 ${left} 題沒寫，確定要交卷嗎？</b><div class="navrow"><button class="btn warn" data-a="submit2">確定交卷</button><button class="btn" data-a="nosubmit">回去寫</button></div></div></div>` : `<div class="navrow"><button class="btn padbtn" data-a="padov">草稿紙</button><button class="btn warn" data-a="submit">交卷</button></div>`}
     </aside>
   </div></div></main>
-  <button class="btn pri fab" data-a="padov">草稿紙</button>
+  <button class="btn pri fab infab" data-a="padov">草稿紙</button>
   ${S.padOv ? `<div class="ov"><div class="panel"><div class="head"><h2>草稿紙</h2><button class="btn" data-a="padov">收起來</button></div>${padBox()}</div></div>` : ''}`;
 }
 function vResult() {
@@ -9549,7 +9561,9 @@ function render() {
   else if (S.lot && S.kid && S.view === 'town') h += vLot();
   const oldPad = $('#pad');
   if (oldPad && PAD.key) { try { PAD.snaps[PAD.key] = oldPad.toDataURL(); } catch (e) {} }
+  const cardY = ($('.bubs') || {}).scrollTop || 0;
   $('#app').innerHTML = h;
+  if (cardY && $('.bubs')) $('.bubs').scrollTop = cardY; // 答案卡捲到哪裡，塗完還在那裡
   if (PIN) { const p = $('.pinp'); if (p) p.focus({ preventScroll: true }); }
   if (S.anim) drawStep();
   initPad();
@@ -9628,13 +9642,14 @@ document.addEventListener('click', e => {
     case 'resetno': if (e.target !== t && t.classList.contains('ov')) return; S.reset = null; break;
     case 'resetyes': DB.kids[v] = { stars: 0, wb: {}, ep: (DB.kids[v].ep || 0) + 1 }; save(); S.reset = null; S.quiz = null; S.prac = null; S.feed = null; break;
     case 'exam': startExam(v); window.scrollTo(0, 0); break;
-    case 'ppick': { const [i, oi] = v.split(':').map(Number); S.quiz.items[i].a = oi; S.quiz.confirm = false; break; }
+    case 'ppick': { const [i, oi] = v.split(':').map(Number); S.quiz.items[i].a = oi; S.quiz.confirm = false; S.cardTab = 'card'; break; }
+    case 'cardtab': cardTab(v); return;
     case 'padov': S.padOv = !S.padOv; break;
     case 'pick': if (it && !it.ck) it.a = +v; if (S.view === 'quiz') S.quiz.confirm = false; break;
     case 'go': S.quiz.i = +v; break;
     case 'prev': S.quiz.i--; break;
     case 'next': S.quiz.i++; break;
-    case 'submit': { const left = S.quiz.items.filter(x => !filled(x.a)).length; if (left) S.quiz.confirm = true; else grade(); window.scrollTo(0, 0); break; }
+    case 'submit': { const left = S.quiz.items.filter(x => !filled(x.a)).length; if (left && S.view === 'paper') { S.quiz.confirm = true; render(); const c = $('.card-ans .feedback'); if (c) c.scrollIntoView({ block: 'nearest' }); return; } if (left) S.quiz.confirm = true; else grade(); window.scrollTo(0, 0); break; }
     case 'submit2': grade(); window.scrollTo(0, 0); break;
     case 'nosubmit': S.quiz.confirm = false; break;
     case 'again': { const Q = S.quiz; if (Q.sheet) startSheet(Q.sheet.uid, Q.sheet.n); else if (Q.kind === 'paper') { S.lvl = Q.lvl || 0; startExam(Q.range); } else if (Q.kind === 'ext') startExt(Q.ext); else { if (Q.kind === 'unit') S.lvl = Q.lvl || 0; startQuiz(Q.kind, Q.uid); } window.scrollTo(0, 0); break; }
@@ -9681,7 +9696,8 @@ function setAns(el) {
   if (S.view === 'quiz') { const d = document.querySelectorAll('.dots button')[S.quiz.i]; if (d) d.classList.toggle('on', filled(it.a)); }
   try { window.claude?.hot?.snapshot?.(() => S); } catch (e) {}
 }
-document.addEventListener('focusin', e => { if (e.target.classList && e.target.classList.contains('ain')) LASTIN = e.target; });
+const cardTab = v => { S.cardTab = v; const c = $('.card-ans'); if (c && c.querySelector('.kbox')) c.dataset.tab = v; }; // 點填充格自動換成鍵盤，不重畫才不會丟掉點選的格子
+document.addEventListener('focusin', e => { if (e.target.classList && e.target.classList.contains('ain')) { LASTIN = e.target; if (S.view === 'paper') cardTab('kb'); } });
 document.addEventListener('input', e => { if (e.target.classList && e.target.classList.contains('ain')) setAns(e.target); });
 document.addEventListener('keydown', e => {
   if (PIN) { // 有實體鍵盤時也可以直接打數字
