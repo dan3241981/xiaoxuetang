@@ -371,6 +371,15 @@ mark:hover{background:#ffe066}
 @media(max-width:760px){.towncard{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.tspin,.tfloat,.townpal,.lot em,.tnew>*{animation:none}}
 /* 家長專區 */
+.rate{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;margin-top:8px}
+.rate .bar{height:12px;border-radius:4px;background:var(--line);overflow:hidden}
+.rate .bar i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--kid)}
+.rate.wr .bar i{background:var(--bad)}
+.rate b{font-variant-numeric:tabular-nums}
+.subrate{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 24px}
+.pill.w1{background:#c22f35;color:#fff;font-weight:700}.pill.w2{background:#8a5600;color:#fff;font-weight:700}
+.tagline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.slowt{font-weight:700}
 .parentbtn{background:#fff;color:#1d2430;border-color:#fff;margin-bottom:6px}
 .trialbar{background:#ffe066;color:#1d2430;border-bottom:2px solid #c98a00}
 .trialbar .wrap{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding-top:8px;padding-bottom:8px}
@@ -8786,6 +8795,7 @@ function submitPrac() {
 /* ================= 作答紀錄（給家長看） =================
    m.log 每一筆是一次交卷：{ id, t 交卷時間, kd 種類, sj 科目, bk 課本, sc 得分, n 題數, ok 答對, sec 秒數, its 每一題 }。
    its 只存題號或「題型＋種子」和小朋友的答案（題目內容看的時候再從題庫拿），h 是題目的短代碼：題庫後來改過這一題就會對不上。
+   s＝這一題花了幾秒（2026-12-29 起才有；考卷是估計的，見「每題作答時間」）。
    w＝答錯（有兩次機會的題目看第一次，a 也是第一次的答案）、r＝看提示後自己答對、sk＝題型、f＝家長改判算對、p＝配分。太舊的會自動拿掉，讓總長度不超過 LOG_MAX。 */
 const LOG_MAX = 150000;
 const qHash = q => hash36(q.q + '|' + rightText(q));
@@ -8806,6 +8816,7 @@ function logItem(it, q, ok) {
   if (it.r) o.r = 1;
   if ((it.hs || []).length) o.n = it.hs.length; // 作答時看了幾個提示
   if (it.pts) o.p = it.pts;
+  if (it.ms) o.s = Math.max(1, Math.round(it.ms / 1000));
   if (!ok) { o.w = 1; o.sk = q.subj + ':' + q.skill; }
   o.h = qHash(q); return o;
 }
@@ -8852,6 +8863,21 @@ function todayTag(k) {
   return `<span class="today ${full ? 'full' : ''}">${full ? `今日達標！完成 ${n} 份` : `今日已完成 ${n}/${DAY_GOAL}`}<span class="seg3" aria-hidden="true">${Array.from({ length: DAY_GOAL }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></span>
     <span class="streak">${s ? `連續打卡 ${s} 天 ${FLAME}` : '今天開始打卡吧！'}</span>`;
 }
+/* 每題作答時間：每秒把時間加到正在寫的那一題（it.ms，毫秒）。
+   一題一題作答時，算到第一次檢查答案為止；考卷整張一起看，就把「上一次作答到這一次作答」的時間算給這一題，所以是估計。
+   看動畫、切到別的畫面、超過 3 分鐘沒有動作，都不算。 */
+const QIDLE = 180e3; let tkAt = Date.now(), tkIn = tkAt, tkQ = 0, tkPend = 0;
+function tickItem() {
+  const now = Date.now(), d = now - tkAt; tkAt = now;
+  if (d <= 0 || d > 5000 || !S || !S.kid || document.visibilityState !== 'visible' || now - tkIn > QIDLE || PIN || S.anim || S.note || S.settings || S.tup) return;
+  const Q = S.quiz, it = S.view === 'quiz' && Q && !Q.done ? Q.items[Q.i] : S.view === 'prac' && S.prac && !S.prac.res ? S.prac.it : null;
+  if (it) { if (!it.ck && it.a1 === undefined) it.ms = (it.ms || 0) + d; }
+  else if (S.view === 'paper' && Q && !Q.done) { if (tkQ !== Q.t0) { tkQ = Q.t0; tkPend = 0; } tkPend += d; }
+}
+function paperTime(i) { tickItem(); const Q = S.quiz, it = S.view === 'paper' && Q && !Q.done && Q.items[i]; if (it && tkQ === Q.t0) { it.ms = (it.ms || 0) + tkPend; tkPend = 0; } }
+setInterval(tickItem, 1000);
+for (const ev of ['pointerdown', 'click', 'keydown', 'input']) document.addEventListener(ev, () => { tickItem(); tkIn = Date.now(); }, true);
+document.addEventListener('pointermove', e => { if (e.buttons) tkIn = Date.now(); }, { capture: true, passive: true }); // 用筆在草稿紙上算，也算有在寫
 /* 相似題一題一題送出：同一次打開網頁、同一科、一小時內的放在同一筆 */
 const PLOG = {};
 function logPrac(it, q, ok) {
@@ -9616,7 +9642,7 @@ function maybeTeach() {
    只讀小朋友的紀錄，不會改。PREC 不放進 S：每次登入重新從雲端拿。 */
 let PREC = {}; // { Mika: { rec, st } }；st：ok 最新、none 還沒有紀錄、denied 雲端規則還沒開放、offline 連不上（後兩種先用這台裝置上的）
 let PLOAD = 0;
-const NOPAR = { reset: null, parent: false, trial: null, pk: null, ptab: 'log', psubj: '', popen: null, pall: false, pmax: 20 };
+const NOPAR = { reset: null, parent: false, trial: null, pk: null, ptab: 'log', psubj: '', popen: null, pall: false, pmax: 20, pday: 30, pwk: null, pslow: false };
 function parentIn() { Object.assign(S, NOPAR, { parent: true, kid: null, view: 'home', whoMsg: '' }); touched = Date.now(); loadRecs(); }
 function parentOut(msg) { Object.assign(S, NOPAR, { kid: null, view: 'home', quiz: null, prac: null, anim: null, note: null, tlist: null, feed: null, sel: {}, whoMsg: msg || '' }); PREC = {}; PLOAD++; }
 async function readRec(k) {
@@ -9660,6 +9686,76 @@ function scoreOf(rec, e) {
 const recLog = (rec, sj) => (rec.log || []).filter(e => !sj || e.sj === sj).slice().reverse();
 function weekOf(rec) { const L = recLog(rec).filter(e => dayOf(Date.now()) - dayOf(e.t) < 7), P = L.filter(e => e.kd !== 'prac'); return { n: P.length, avg: P.length ? Math.round(P.reduce((a, e) => a + scoreOf(rec, e).now, 0) / P.length) : null }; }
 const pState = k => { const st = (PREC[k] || {}).st; return st === 'denied' ? '雲端還沒開放家長看紀錄，要先更新 Firebase 的規則。下面只有這台裝置上的紀錄。' : st === 'offline' ? '現在連不上網路，下面只有這台裝置上的紀錄。' : ''; };
+/* ---- 弱點分析 ----
+   單元：最近幾天答錯的題目照單元加起來。後來練會的（learned）和家長改判的不算弱點。
+   排序用 還沒練會的錯題 ÷（題數＋4）：錯得多、錯的比例也高的排前面，只做一兩題就錯的不會衝到第一。
+   作答偏久：和同一位小朋友、同一科、同一種題目平常花的時間（中位數）比，2 倍以上才列出來；做過的還不到 SLOW_MIN 題，先用預估時間比。 */
+const SLOW_MIN = 8, WCACHE = new WeakMap();
+const logUid = (e, x) => { // 這一題在哪個單元
+  if (e.u && UIDX[e.sj + ':' + e.u]) return e.sj + ':' + e.u;
+  let y = x; while (y.x) y = y.x.refs[0];
+  if (y.g) { const id = SKU[y.g] || rq(y).unit; return id ? y.g.split(':')[0] + ':' + id : ''; }
+  const q = QIDX[y.k], id = q ? q.unit || SKU[q.subj + ':' + q.skill] : x.sk && SKU[x.sk]; return id ? e.sj + ':' + id : '';
+};
+const KINDN = { tf: '是非題', choice: '選擇題', fill: '填充題', word: '應用題', open: '問答題', read: '長題目' };
+const kindOf = q => q.type === 'open' ? 'open' : isWord(q) ? 'word' : String(q.q).length > 120 ? 'read' : q.tf ? 'tf' : q.type === 'choice' ? 'choice' : 'fill';
+const guessSec = q => MINS(q) * 30 + (kindOf(q) === 'read' ? 30 : 0);
+const median = a => { a = a.slice().sort((x, y) => x - y); const m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
+const secText = s => s < 60 ? `${Math.round(s)} 秒` : mmss(Math.round(s));
+function weakOf(rec, sj, days) {
+  const L = rec.log || [], today = dayOf(Date.now()), key = [sj, days, today, L.length, (L.at(-1) || {}).t].join('|');
+  let C = WCACHE.get(rec); if (!C) WCACHE.set(rec, C = {}); if (C[key]) return C[key];
+  const units = new Map(), subj = {}, times = {}, timed = [];
+  for (const e of L) {
+    if (sj && e.sj !== sj) continue;
+    const near = !days || today - dayOf(e.t) < days;
+    e.its.forEach((x, i) => {
+      if (x.s) { let q = null; try { q = rq(x); } catch (err) {} if (q && qHash(q) === x.h) { const kd = e.sj + ':' + kindOf(q); (times[kd] = times[kd] || []).push(x.s); if (near) timed.push({ e, x, i, q, kd }); } }
+      if (!near) return;
+      const bad = x.w && !x.f, s = subj[e.sj] = subj[e.sj] || { n: 0, ok: 0 }; s.n++; if (!bad) s.ok++;
+      let id = ''; try { id = logUid(e, x); } catch (err) {}
+      const u = UIDX[id]; if (!u) return;
+      const U = units.get(id) || { id, sj: e.sj, u, n: 0, bad: [], left: 0, last: 0, sk: {} }; units.set(id, U); U.n++;
+      if (!bad) return;
+      U.bad.push({ e, x, i }); U.last = Math.max(U.last, e.t);
+      if (!learned(rec, e, x)) { U.left++; U.sk[x.sk] = (U.sk[x.sk] || 0) + 1; }
+    });
+  }
+  const all = [...units.values()], rank = U => U.left / (U.n + 4);
+  const weak = all.filter(U => U.left).sort((a, b) => rank(b) - rank(a) || b.last - a.last);
+  for (const U of weak) { const r = U.left / U.n; U.lv = U.left >= 3 && r >= .3 ? 1 : U.left >= 2 && r >= .15 ? 2 : 3; }
+  const usual = kd => (times[kd] || []).length >= SLOW_MIN ? median(times[kd]) : 0;
+  const slow = timed.map(o => { const u = usual(o.kd), b = u || guessSec(o.q); return Object.assign(o, { base: b, own: !!u, r: o.x.s / b }); }).filter(o => o.x.s >= 30 && o.r >= 2 && o.x.s - o.base >= 20).sort((a, b) => b.r - a.r || b.e.t - a.e.t);
+  weak.sort((a, b) => (a.lv === 3) - (b.lv === 3)); // 先觀察的一律排後面
+  return C[key] = { weak, cured: all.filter(U => U.bad.length && !U.left), subj, slow, timed: timed.length, usual: Object.keys(times).map(kd => [kd, usual(kd)]).filter(z => z[1]) };
+}
+const rateBar = (r, txt, wr) => `<div class="rate ${wr ? 'wr' : ''}"><div class="bar"><i style="width:${Math.round(r * 100)}%"></i></div><b>${txt}</b></div>`;
+const unitTag = U => `${SUBJ[U.sj]}${U.u.book ? '・' + bookName(U.u.book) : ''}`;
+function recWeak(rec, sj) {
+  const W = weakOf(rec, sj, S.pday), when = S.pday ? `最近 ${S.pday} 天` : '全部紀錄', k = esc(S.pk), skn = key => { const [s, sk] = key.split(':'); return esc(((BANK[s] || EMPTY).skills[sk] || {}).name || sk); };
+  const pick = `<div class="card"><p class="lab">看多久的紀錄</p><div class="seg">${[[7, '最近 7 天'], [30, '最近 30 天'], [0, '全部']].map(([d, n]) => `<button data-a="pday" data-v="${d}" aria-pressed="${S.pday === d}">${n}</button>`).join('')}</div></div>`;
+  const ss = Object.keys(W.subj);
+  if (!ss.length) return pick + `<div class="card"><p style="margin:0">${when}${sj ? SUBJ[sj] : ''}還沒有作答紀錄，所以還不能分析。</p></div>`;
+  const subs = ss.length > 1 ? `<div class="card"><p class="lab">各科第一次就答對的比例</p><div class="subrate">${subjsOf(S.pk).filter(x => W.subj[x]).map(x => { const o = W.subj[x], r = o.ok / o.n; return `<div><span>${SUBJ[x]}</span>　<small class="hint">答對 ${o.ok} / ${o.n} 題</small>${rateBar(r, Math.round(r * 100) + '%')}</div>`; }).join('')}</div></div>` : '';
+  const top = Math.max(3, Math.min(6, W.weak.filter(U => U.lv < 3).length)); // 只錯一題的先不佔版面，列在下面一行
+  const units = W.weak.slice(0, top).map(U => {
+    const open = S.pwk === U.id, sks = Object.entries(U.sk).sort((a, b) => b[1] - a[1]), done = U.bad.length - U.left, r = U.left / U.n;
+    return `<div class="card weaku"><div class="tagline"><span class="pill ${U.lv < 3 ? 'w' + U.lv : ''}">${['', '優先加強', '再練一下', '先觀察'][U.lv]}</span><span class="pill">${unitTag(U)}</span></div>
+      <h3 style="margin-top:8px">${esc(U.u.name)}</h3>${rateBar(r, `錯 ${U.left} / ${U.n} 題`, true)}
+      <p>常錯的題型：${sks.slice(0, 3).map(([key, c]) => `${skn(key)}（${c} 題）`).join('、')}</p>${done ? `<p class="hint">另外有 ${done} 題後來練會了，不算在裡面。</p>` : ''}${U.n < 5 ? '<p class="hint">這個單元做過的題目還很少，多做幾題會更準。</p>' : ''}
+      <div class="navrow"><button class="btn ${open ? '' : 'pri'}" data-a="pwk" data-v="${esc(U.id)}" aria-expanded="${open}">${open ? '收起來' : '看錯的題目'}</button><button class="btn" data-a="animsk" data-v="${esc(sks[0][0])}">看動畫教學</button></div>
+      ${open ? `<div class="recdet">${U.bad.filter(o => !learned(rec, o.e, o.x)).reverse().slice(0, 10).map(o => recItem(rec, o.e, o.x, o.i, `<p class="hint">${dateText(o.e.t)}・${esc(logName(o.e))}</p>`)).join('')}</div>` : ''}</div>`; }).join('');
+  const more = W.weak.slice(top), list = W.slow.slice(0, S.pslow ? 30 : 5);
+  return pick + subs + `<h2>${when}最常錯的單元</h2>${units || '<div class="card"><p style="margin:0">沒有還沒練會的錯題，很棒！</p></div>'}
+    ${more.length ? `<p class="hint">其他也錯過的單元：${more.slice(0, 12).map(U => `${esc(U.u.name)}（${U.left} 題）`).join('、')}${more.length > 12 ? '…' : ''}</p>` : ''}
+    ${W.cured.length ? `<p class="hint">錯過但已經練會的單元：${W.cured.map(U => esc(U.u.name)).join('、')}</p>` : ''}
+    <p class="hint">錯得多、錯的比例也高的單元排在前面。只看第一次的答案；後來練相似題連續答對 2 次的就不算弱點。</p>
+    <h2 style="margin-top:24px">${when}想比較久的題目</h2>
+    ${W.slow.length ? `<div class="card">${W.usual.length ? `<p style="margin:0">${k} 平常每題大約：${W.usual.map(([kd, s]) => { const [a, b] = kd.split(':'); return `${sj ? '' : SUBJ[a]}${KINDN[b]} ${secText(s)}`; }).join('、')}</p>` : ''}<div class="recdet" style="${W.usual.length ? '' : 'border:0;margin:0'}">${list.map(o => { const U = UIDX[logUid(o.e, o.x)]; return recItem(rec, o.e, o.x, o.i, `<p class="tagline"><span class="slowt">花了 ${secText(o.x.s)}</span><span>${o.own ? '平常同類題目' : '預估'}約 ${secText(o.base)}</span></p><p class="hint">${dateText(o.e.t)}・${SUBJ[o.e.sj]}${U ? '・' + esc(U.name) : ''}${o.e.kd === 'paper' || o.e.kd === 'sheet' ? '・考卷（時間是估計的）' : ''}</p>`, true); }).join('')}</div>
+      ${W.slow.length > 5 ? `<div class="navrow" style="justify-content:center"><button class="btn" data-a="pslow">${S.pslow ? '只看前 5 題' : `看更多（共 ${W.slow.length} 題）`}</button></div>` : ''}</div>`
+      : `<div class="card"><p style="margin:0">${W.timed ? '沒有花特別久的題目。' : '還沒有每一題的作答時間。這個功能從 2026 年 12 月 29 日開始記錄，小朋友之後交卷就會有。'}</p></div>`}
+    <p class="hint">花的時間是平常同類題目的 2 倍以上，才會列在這裡。同類題目做過的還不到 ${SLOW_MIN} 題時，先用預估時間比。看動畫、離開畫面、超過 3 分鐘沒有動作都不計時。考卷是整張一起寫的，每題時間只能估計。</p>`;
+}
 function vParent() {
   if (S.pk) return vRec();
   return `<section class="hero"><div class="wrap" style="display:block"><h1>家長專區</h1><p>看小朋友的作答紀錄，或進去試做題目。試做的答案不會留下紀錄。</p></div></section>
@@ -9669,7 +9765,9 @@ function vParent() {
       ${!P || S.pload ? '<p>讀取紀錄中…</p>' : `${pState(k) ? `<p class="recmsg">${pState(k)}</p>` : ''}
       <p>最近 7 天：${wk.n ? `交了 ${wk.n} 份，平均 <b>${wk.avg}</b> 分` : '還沒有交卷'}</p>
       <p>最近一次：${last ? `${dateText(last.t)}，${SUBJ[last.sj]}${last.kd === 'prac' ? `相似題答對 ${last.ok} / ${last.n} 題` : ` ${scoreOf(rec, last).now} 分`}` : '還沒有紀錄'}</p>
-      <p>要加強的題型：<b>${todo}</b> 種</p>`}
+      <p>要加強的題型：<b>${todo}</b> 種</p>
+      <p>最需要加強的單元：${(U => U ? `<b>${esc(U.u.name)}</b>（${SUBJ[U.sj]}，錯 ${U.left} / ${U.n} 題）` : '目前沒有')(weakOf(rec, '', 30).weak[0])}</p>`}
+      ${rec && !S.pload ? `<button class="btn" data-a="pweak" data-v="${k}">看弱點分析</button>` : ''}
       <button class="btn pri" data-a="prec" data-v="${k}" ${P ? '' : 'disabled'}>看作答紀錄</button><button class="btn" data-a="trial" data-v="${k}" ${P ? '' : 'disabled'}>試做 ${esc(k)} 的頁面</button></div>`; }).join('')}</div>
     <p style="text-align:center;margin-top:24px"><button class="resetbtn" data-a="parentpin">更改家長密碼</button></p>
     <div class="resetrow"><span>重新開始（清掉以後沒辦法復原）：</span>${Object.keys(KIDS).map(k => `<button class="linkbtn" data-a="reset" data-v="${k}">重設 ${k} 的紀錄</button>`).join('')}</div></div></main>`;
@@ -9677,7 +9775,7 @@ function vParent() {
 function vRec() {
   const k = S.pk, rec = (PREC[k] || {}).rec, sj = S.psubj, tab = S.ptab;
   const seg = (a, list, cur) => `<div class="seg">${list.map(([v, n]) => `<button data-a="${a}" data-v="${v}" aria-pressed="${cur === v}">${n}</button>`).join('')}</div>`;
-  const body = !rec ? '<p>讀取紀錄中…</p>' : tab === 'log' ? recList(rec, sj) : tab === 'wb' ? recWrong(rec, sj) : recSheets(rec, sj);
+  const body = !rec ? '<p>讀取紀錄中…</p>' : tab === 'log' ? recList(rec, sj) : tab === 'weak' ? recWeak(rec, sj) : tab === 'wb' ? recWrong(rec, sj) : recSheets(rec, sj);
   const wk = rec && weekOf(rec);
   return `<main><div class="wrap">
     <div class="navrow" style="margin-top:0"><button class="btn" data-a="pback">回家長專區</button><span class="sp"></span><button class="btn" data-a="pload" ${S.pload ? 'disabled' : ''}>${S.pload ? '讀取中…' : '更新紀錄'}</button><button class="btn" data-a="trial" data-v="${k}">試做 ${esc(k)} 的頁面</button></div>
@@ -9686,7 +9784,7 @@ function vRec() {
     ${rec ? `<div class="card"><div class="figs" style="margin-top:0"><div><b>${wk.n}</b><span>近 7 天交卷</span></div><div><b>${wk.avg == null ? '－' : wk.avg + ' 分'}</b><span>近 7 天平均</span></div><div><b>${Object.values(rec.wb).filter(w => !w.done).length}</b><span>要加強的題型</span></div><div><b>${Object.values(rec.wb).filter(w => w.done).length}</b><span>已掌握的題型</span></div></div></div>` : ''}
     <div class="card grid2"><div><p class="lab">小朋友</p>${seg('prec', Object.keys(KIDS).map(x => [x, x]), k)}</div>
       <div><p class="lab">科目</p>${seg('psubj', [['', '全部']].concat(subjsOf(k).map(x => [x, SUBJ[x]])), sj)}</div>
-      <div style="grid-column:1/-1"><p class="lab">看什麼</p>${seg('ptab', [['log', '每次作答'], ['wb', '錯題題型'], ['sheets', '複習卷成績']], tab)}</div></div>
+      <div style="grid-column:1/-1"><p class="lab">看什麼</p>${seg('ptab', [['log', '每次作答'], ['weak', '弱點分析'], ['wb', '錯題題型'], ['sheets', '複習卷成績']], tab)}</div></div>
     ${body}
   </div></main>`;
 }
@@ -9704,13 +9802,16 @@ function recList(rec, sj) {
 }
 function recDetail(rec, e, c) {
   const any = c.bad + c.fixed > 0, all = S.pall || !any, list = e.its.map((x, i) => [x, i]).filter(([x]) => all || x.w);
-  return `<div class="recdet">${any && e.its.length > c.bad + c.fixed ? `<div class="seg" style="margin:10px 0"><button data-a="pall" data-v="" aria-pressed="${!all}">只看錯題</button><button data-a="pall" data-v="1" aria-pressed="${all}">全部題目</button></div>` : ''}${list.map(([x, i]) => {
-    let q = null; try { q = rq(x); } catch (err) {}
-    const ok = !x.w || x.f, st = !x.w ? '' : x.f ? '<span class="pill">家長改判：算對</span>' : x.r ? '<span class="pill">看提示後答對</span>' : learned(rec, e, x) ? '<span class="pill">後來練會了</span>' : '<span class="pill">還要加強</span>';
-    if (!q || qHash(q) !== x.h) { const [s, sk] = (x.sk || x.g || '').split(':'); return `<div class="item ${ok ? '' : 'bad'}"><h3><span class="mark ${ok ? 'ok' : 'bad'}">${ok ? '對' : '錯'}</span><span>${i + 1}. ${esc(((BANK[s] || EMPTY).skills[sk] || {}).name || '題目')}</span></h3><p>這一題的題庫後來更新過，看不到當時的題目。${st}</p></div>`; }
-    return `<div class="item ${ok ? '' : 'bad'}"><h3><span class="mark ${ok ? 'ok' : 'bad'}">${ok ? '對' : '錯'}</span><span>${i + 1}. ${lvTag(q)} ${esc(q.q)}${x.p ? `<span class="pts" style="color:var(--mute)">（${x.p} 分）</span>` : ''}${x.n ? ` <span class="pill">看了 ${x.n} 個提示</span>` : ''}</span></h3>${figHtml(q)}
-      <p>${esc(S.pk)} 的答案：<b>${esc(ansText(q, x.a ?? null))}</b>${x.w ? `　正確答案：<b style="color:var(--ok)">${esc(rightText(q))}</b>` : ''}</p>
-      ${x.w ? `<p>${st}　<span class="pill">${esc(skillName(q))}</span></p>${x.f ? '' : missHtml(q, x.a ?? null)}<p class="ex">${esc(q.explain || '')}</p><div class="navrow"><button class="btn" data-a="panim" data-v="${e.id}|${i}">看動畫教學</button></div>` : ''}</div>`; }).join('')}</div>`;
+  return `<div class="recdet">${any && e.its.length > c.bad + c.fixed ? `<div class="seg" style="margin:10px 0"><button data-a="pall" data-v="" aria-pressed="${!all}">只看錯題</button><button data-a="pall" data-v="1" aria-pressed="${all}">全部題目</button></div>` : ''}${list.map(([x, i]) => recItem(rec, e, x, i)).join('')}</div>`;
+}
+/* 一題的內容。lead＝放在題目下面的說明（弱點分析用，有它就不寫題號）；anim＝答對的也放動畫教學 */
+function recItem(rec, e, x, i, lead, anim) {
+  let q = null; try { q = rq(x); } catch (err) {}
+  const ok = !x.w || x.f, st = !x.w ? '' : x.f ? '<span class="pill">家長改判：算對</span>' : x.r ? '<span class="pill">看提示後答對</span>' : learned(rec, e, x) ? '<span class="pill">後來練會了</span>' : '<span class="pill">還要加強</span>';
+  if (!q || qHash(q) !== x.h) { const [s, sk] = (x.sk || x.g || '').split(':'); return `<div class="item ${ok ? '' : 'bad'}"><h3><span class="mark ${ok ? 'ok' : 'bad'}">${ok ? '對' : '錯'}</span><span>${lead ? '' : i + 1 + '. '}${esc(((BANK[s] || EMPTY).skills[sk] || {}).name || '題目')}</span></h3>${lead || ''}<p>這一題的題庫後來更新過，看不到當時的題目。${st}</p></div>`; }
+  return `<div class="item ${ok ? '' : 'bad'}"><h3><span class="mark ${ok ? 'ok' : 'bad'}">${ok ? '對' : '錯'}</span><span>${lead ? '' : i + 1 + '. '}${lvTag(q)} ${esc(q.q)}${x.p ? `<span class="pts" style="color:var(--mute)">（${x.p} 分）</span>` : ''}${x.n ? ` <span class="pill">看了 ${x.n} 個提示</span>` : ''}</span></h3>${lead || ''}${figHtml(q)}
+    <p>${esc(S.pk)} 的答案：<b>${esc(ansText(q, x.a ?? null))}</b>${x.w ? `　正確答案：<b style="color:var(--ok)">${esc(rightText(q))}</b>` : ''}${x.s && !lead ? `　<span class="hint">花了 ${secText(x.s)}</span>` : ''}</p>
+    ${x.w ? `<p>${st}　<span class="pill">${esc(skillName(q))}</span></p>${x.f ? '' : missHtml(q, x.a ?? null)}<p class="ex">${esc(q.explain || '')}</p><div class="navrow"><button class="btn" data-a="panim" data-v="${e.id}|${i}">看動畫教學</button></div>` : anim ? `<div class="navrow"><button class="btn" data-a="panim" data-v="${e.id}|${i}">看動畫教學</button></div>` : ''}</div>`;
 }
 function recWrong(rec, sj) {
   const all = Object.entries(rec.wb).filter(([, w]) => (!sj || w.subj === sj) && BANK[w.subj]).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)), todo = all.filter(([, w]) => !w.done), done = all.filter(([, w]) => w.done);
@@ -9827,6 +9928,10 @@ document.addEventListener('click', e => {
     case 'pload': loadRecs(); break;
     case 'psubj': S.psubj = v; S.popen = null; S.pmax = 20; break;
     case 'ptab': S.ptab = v; break;
+    case 'pweak': Object.assign(S, { pk: v, ptab: 'weak', psubj: '', popen: null, pwk: null, pslow: false, pmax: 20, whoMsg: '' }); window.scrollTo(0, 0); break;
+    case 'pday': S.pday = +v; S.pwk = null; S.pslow = false; break;
+    case 'pwk': S.pwk = S.pwk === v ? null : v; break;
+    case 'pslow': S.pslow = !S.pslow; break;
     case 'popen': S.popen = S.popen === v ? null : v; S.pall = false; break;
     case 'pall': S.pall = !!v; break;
     case 'pmore': S.pmax += 20; break;
@@ -9871,7 +9976,7 @@ document.addEventListener('click', e => {
     case 'examx': if (e.target !== t && t.classList.contains('ov')) return; S.exam = null; break;
     case 'examgo': { const X = S.exam; S.exam = null; startExam(X.r, X.lim); window.scrollTo(0, 0); break; }
     case 'overtime': S.tup = false; S.quiz.over = true; break;
-    case 'ppick': { const [i, oi] = v.split(':').map(Number); S.quiz.items[i].a = oi; S.quiz.confirm = false; S.cardTab = 'card'; break; }
+    case 'ppick': { const [i, oi] = v.split(':').map(Number); paperTime(i); S.quiz.items[i].a = oi; S.quiz.confirm = false; S.cardTab = 'card'; break; }
     case 'cardtab': cardTab(v); return;
     case 'padov': S.padOv = !S.padOv; break;
     case 'pick': if (it && !it.ck) it.a = +v; if (S.view === 'quiz') S.quiz.confirm = false; break;
@@ -9920,13 +10025,14 @@ let LASTIN = null;
 function setAns(el) {
   const qr = el.dataset.q, i = +el.dataset.i;
   const it = qr === 'c' ? curItem() : S.quiz && S.quiz.items[+qr]; if (!it) return;
+  if (qr !== 'c') paperTime(+qr);
   if (i >= 0) { if (!Array.isArray(it.a)) it.a = []; it.a[i] = el.value; } else it.a = el.value;
   const b = $('#psub') || $('#qchk'); if (b) b.disabled = !filled(it.a) || sameAns(it);
   if (S.view === 'quiz') { const d = document.querySelectorAll('.dots button')[S.quiz.i]; if (d) d.classList.toggle('on', filled(it.a)); }
   try { window.claude?.hot?.snapshot?.(() => S); } catch (e) {}
 }
 const cardTab = v => { S.cardTab = v; const c = $('.card-ans'); if (c && c.querySelector('.kbox')) c.dataset.tab = v; }; // 點填充格自動換成鍵盤，不重畫才不會丟掉點選的格子
-document.addEventListener('focusin', e => { if (e.target.classList && e.target.classList.contains('ain')) { LASTIN = e.target; if (S.view === 'paper') cardTab('kb'); } });
+document.addEventListener('focusin', e => { if (e.target.classList && e.target.classList.contains('ain')) { LASTIN = e.target; if (S.view === 'paper') { cardTab('kb'); paperTime(+e.target.dataset.q); } } });
 document.addEventListener('input', e => { if (e.target.classList && e.target.classList.contains('ain')) setAns(e.target); });
 document.addEventListener('keydown', e => {
   if (PIN) { // 有實體鍵盤時也可以直接打數字
